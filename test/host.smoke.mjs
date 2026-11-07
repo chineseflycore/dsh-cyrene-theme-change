@@ -37,7 +37,22 @@ function ok(label, cond, extra) {
     console.log(`  FAIL ${label}${extra === undefined ? '' : ` → ${JSON.stringify(extra)}`}`)
   }
 }
-const tick = () => new Promise((r) => setTimeout(r, 30))
+/** 等异步装载稳定下来。30ms 在慢机器/冷缓存上不够（会把正确的挂载判成未重挂），
+ * 这里改成轮询式等待：条件满足立刻继续，最多等 1.5s。 */
+function waitFor(check, timeout = 1500) {
+  return new Promise((resolve, reject) => {
+    const started = Date.now()
+    const loop = () => {
+      let ok = false
+      try { ok = check() === true } catch { ok = false }
+      if (ok) return resolve()
+      if (Date.now() - started > timeout) return resolve() // 超时也放行，让断言自己报错
+      setTimeout(loop, 10)
+    }
+    loop()
+  })
+}
+const tick = () => new Promise((r) => setTimeout(r, 60))
 
 /** 复刻运行版的 ctx 形状（section() 会对非 finite order 抛错，跟真版一致）。 */
 function makeCtx(orders = {}) {
@@ -196,6 +211,7 @@ ok('POST 200', r2.statusCode === 200, r2.statusCode)
 ok('POST 回传新值', JSON.parse(r2.body).value.persona === '测试人格 v2 · TEST')
 ok('写入后 rev 自增到 1', JSON.parse(r2.body).value.rev === 1, JSON.parse(r2.body).value.rev)
 ok('lastWrite 记下这次成功写入的字段', JSON.parse(r2.body).value.lastWrite?.result === 'ok' && JSON.parse(r2.body).value.lastWrite?.keys.join(',') === 'persona')
+await waitFor(() => lastSection(A).text.startsWith('测试人格 v2 · TEST') && lastSection(A).text.includes('【表情包】'))
 const livePersona = A.sections.filter((s) => s.name === 'cyrene:persona' && s.disposed !== true)
 ok(
   '重挂：任何时候都只剩一份活着的人格 section（旧的被 disposal）',
@@ -858,7 +874,7 @@ const mod2 = await import(`${MOD}?restart=1`)
 const D = makeCtx({ DEPLOYMENT_PERSONA_PREFIX: 0 })
 mod2.apply(D.ctx)
 ok('挂载瞬间用默认底稿', lastSection(D).text.includes('昔涟'))
-await tick()
+await waitFor(() => lastSection(D).text.startsWith('ok'))
 ok('读盘后用文件里的设定覆盖', lastSection(D).text.startsWith('ok'), lastSection(D).text.slice(0, 40))
 ok('第二次挂载同样只有一个活着的 section', liveSections(D).length === 1, D.sections.length)
 
