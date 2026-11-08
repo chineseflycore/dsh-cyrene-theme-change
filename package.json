@@ -5,7 +5,7 @@
   "type": "module",
   "main": "lib/index.js",
   "scripts": {
-    "test": "node test/host.smoke.mjs && node test/client.smoke.mjs && node test/contrast.mjs && node test/cognitive.spec.mjs && node test/memory.pipeline.spec.mjs && node test/memory.ledger.spec.mjs && node test/memory.compress.spec.mjs && node test/memory.tools.spec.mjs && node test/client.memory.spec.mjs && node test/live2d-map.spec.mjs && node test/live2d.host.spec.mjs && node test/live2d.client.spec.mjs"
+    "test": "node test/host.smoke.mjs && node test/client.smoke.mjs && node test/contrast.mjs && node test/cognitive.spec.mjs && node test/memory.pipeline.spec.mjs && node test/memory.ledger.spec.mjs && node test/memory.compress.spec.mjs && node test/memory.tools.spec.mjs && node test/memory-llm.spec.mjs && node test/client.memory.spec.mjs && node test/live2d-map.spec.mjs && node test/live2d.host.spec.mjs && node test/live2d.client.spec.mjs"
   },
   "exports": {
     ".": "./lib/index.js",
