@@ -1,7 +1,7 @@
 /**
  * 钉住 / 统计工具（实施单 §9.3 保护线 + §5.2 账本 + §5.3 健康行）自检。
  *
- *   node test/memory.tools.spec.mjs
+ *   node test/host.memory.tools.spec.mjs
  *
  * 覆盖：
  *   1) cyrene_memory_pin：钉住把成色抬到 0.7 以上、取消钉住回到 0.69，

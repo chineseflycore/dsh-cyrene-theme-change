@@ -1,7 +1,7 @@
 /**
  * 记忆整理（云端 LLM）自检。
  *
- *   node test/memory-llm.spec.mjs
+ *   node test/host.memory-llm.spec.mjs
  *
  * 覆盖三块：
  *   1. 解析：正常 JSON / ```json 围栏 / 前后废话 / 坏 JSON / 超时 / 抛错；

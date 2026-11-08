@@ -1,7 +1,7 @@
 /**
  * 记忆压缩 / 反思（实施单 §9.5）自检。
  *
- *   node test/memory.compress.spec.mjs
+ *   node test/host.memory.compress.spec.mjs
  *
  * 覆盖：
  *   1) 纯函数：首句 / 标签并集 / 候选排序（最老 + 成色最低）/ 摘要正文与条目；

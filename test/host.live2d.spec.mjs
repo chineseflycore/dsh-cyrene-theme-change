@@ -1,7 +1,7 @@
 /**
  * 桌宠（Live2D）宿主半集成测试：真的走 apply() → 路由 / session 事件。
  *
- *   node test/live2d.host.spec.mjs
+ *   node test/host.live2d.spec.mjs
  *
  * 覆盖：state.pet 默认关闭、rev 写入与落盘、模型 / Cubism Core 字节路由、
  *      路径穿越拒绝、/cyrene/pet 的活动阶段、/cyrene/relationship 里附带的

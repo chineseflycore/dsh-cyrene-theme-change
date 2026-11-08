@@ -1,7 +1,7 @@
 /**
  * 记忆管线集成测试：真的走 apply() → 工具 / 路由 / session 事件。
  *
- *   node test/memory.pipeline.spec.mjs
+ *   node test/host.memory.pipeline.spec.mjs
  *
  * 覆盖：v1 记忆文件迁移、加载时结算衰减、L0/L1 分层写入、注入正文、
  *      语义召回与 touch、相似条目合并、关系管线（session/event）、

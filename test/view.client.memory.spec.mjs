@@ -1,9 +1,9 @@
 /**
  * 客户端面板两张新卡片（画像与关系 / 记忆管理增强）自检。
  *
- *   node test/client.memory.spec.mjs
+ *   node test/view.client.memory.spec.mjs
  *
- * 复用 client.smoke.mjs 的最小 DOM / react / fetch 桩思路，只把 bundle 跑起来，
+ * 复用 view.client.smoke.mjs 的最小 DOM / react / fetch 桩思路，只把 bundle 跑起来，
  * 从设置页拿到同一份编辑器（浮动面板与设置页共用 createEditor），验证：
  *   · 原有入口行一个不少（不改动现有结构），新卡片追加在后面；
  *   · 画像与关系的字段来自 GET /cyrene/memory/profile；

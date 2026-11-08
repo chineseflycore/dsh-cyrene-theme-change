@@ -1,7 +1,7 @@
 /**
  * 记忆画像提升自检（v0.7.1）。
  *
- *   node test/memory-profile.spec.mjs
+ *   node test/host.memory-profile.spec.mjs
  *
  * 覆盖三个真问题：
  *   1. 长自述不再被规则直接塞进 L1：LLM 判 L2 / 判 L1 但字段校验拒绝，两条路都留在 L2；

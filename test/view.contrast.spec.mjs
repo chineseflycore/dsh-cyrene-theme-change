@@ -2,7 +2,7 @@
  * 主题可读性自检：从 lib/client.js 里抠出本包写下的 `--dsw-alias-*` token，
  * 做 alpha 合成后算 WCAG 对比度，确认粉白主题下的文字仍然读得清。
  *
- *   node test/contrast.mjs
+ *   node test/view.contrast.spec.mjs
  *
  * 面板是半透明的，所以真正的底色 = 半透明面板层 composited 到渐变背景上；
  * 浅色背景按"最不利的那一角"取（粉最浓的地方），深色同理。

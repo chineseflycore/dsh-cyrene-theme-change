@@ -1,7 +1,7 @@
 /**
  * 桌宠（Live2D）客户端半集成测试：用最小 DOM / PIXI 桩把 bundle 跑一遍。
  *
- *   node test/live2d.client.spec.mjs
+ *   node test/view.live2d.spec.mjs
  *
  * 覆盖：默认关闭不挂 canvas、state.pet=true 时挂 canvas 并加载模型、
  *      情绪轮询 → 表情、阶段轮询 → FORCE 动作、面板「桌宠」开关与
@@ -280,7 +280,7 @@ async function bootstrap(options = {}) {
 const bodyHas = (className) => globalThis.document.body.descendants()
   .some((el) => el.className === className)
 
-console.log('live2d.client.spec.mjs\n')
+console.log('view.live2d.spec.mjs\n')
 
 // ── 1. 默认关闭：不挂 canvas，也不请求模型 ─────────────────────────
 const off = await bootstrap({ pet: false })

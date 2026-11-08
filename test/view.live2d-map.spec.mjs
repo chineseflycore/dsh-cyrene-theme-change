@@ -1,7 +1,7 @@
 /**
  * 情绪 → Live2D 表情 / 动作映射的单元测试（纯函数，不碰 DOM 与磁盘）：
  *
- *   node test/live2d-map.spec.mjs
+ *   node test/view.live2d-map.spec.mjs
  *
  * 覆盖：六维情绪 + 平静 + 未知值的映射、返回对象不共享引用、
  *      "平静 → 强烈情绪才播动作"的时机、中文标签。
@@ -33,7 +33,7 @@ const EXPECTED = {
   anger: { expression: '墨镜', group: '动作#6', index: 0 },
 }
 
-console.log('live2d-map.spec.mjs\n')
+console.log('view.live2d-map.spec.mjs\n')
 
 test('六个情绪维度各自映射到 model3.json 里真实存在的表情与动作', () => {
   for (const [dimension, expected] of Object.entries(EXPECTED)) {

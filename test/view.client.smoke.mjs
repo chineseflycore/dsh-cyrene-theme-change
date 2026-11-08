@@ -1,7 +1,7 @@
 /**
  * 客户端半自检：不装浏览器，用最小 DOM / react / fetch 桩把 bundle 跑一遍。
  *
- *   node test/client.smoke.mjs
+ *   node test/view.client.smoke.mjs
  *
  * 覆盖：bundle 包装与导出、样式表注入与回收、body 作用域与还原、
  *      GET 之后按 theme 打 data-cyrene-skin、两个槽位注册（id / order）、

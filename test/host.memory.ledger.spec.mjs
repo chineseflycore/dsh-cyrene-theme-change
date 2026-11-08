@@ -1,7 +1,7 @@
 /**
  * 记忆账本 + 每日健康（实施单 §5.2 / §5.3）自检。
  *
- *   node test/memory.ledger.spec.mjs
+ *   node test/host.memory.ledger.spec.mjs
  *
  * 覆盖三块：
  *   1) lib/ledger.js 的纯函数：sha256、init/sync/verify 的语义（老记录绝不覆盖）；

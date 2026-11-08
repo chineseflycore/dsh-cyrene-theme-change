@@ -5,7 +5,9 @@
   "type": "module",
   "main": "lib/index.js",
   "scripts": {
-    "test": "node test/host.smoke.mjs && node test/client.smoke.mjs && node test/contrast.mjs && node test/cognitive.spec.mjs && node test/memory.pipeline.spec.mjs && node test/memory.ledger.spec.mjs && node test/memory.compress.spec.mjs && node test/memory.tools.spec.mjs && node test/memory-llm.spec.mjs && node test/memory-profile.spec.mjs && node test/client.memory.spec.mjs && node test/live2d-map.spec.mjs && node test/live2d.host.spec.mjs && node test/live2d.client.spec.mjs"
+    "test": "node test/host.smoke.mjs && node test/view.client.smoke.mjs && node test/view.contrast.spec.mjs && node test/host.cognitive.spec.mjs && node test/host.memory.pipeline.spec.mjs && node test/host.memory.ledger.spec.mjs && node test/host.memory.compress.spec.mjs && node test/host.memory.tools.spec.mjs && node test/host.memory-llm.spec.mjs && node test/host.memory-profile.spec.mjs && node test/view.client.memory.spec.mjs && node test/view.live2d-map.spec.mjs && node test/host.live2d.spec.mjs && node test/view.live2d.spec.mjs",
+    "test:host": "node test/host.smoke.mjs && node test/host.cognitive.spec.mjs && node test/host.memory.pipeline.spec.mjs && node test/host.memory.ledger.spec.mjs && node test/host.memory.compress.spec.mjs && node test/host.memory.tools.spec.mjs && node test/host.memory-llm.spec.mjs && node test/host.memory-profile.spec.mjs && node test/host.live2d.spec.mjs",
+    "test:view": "node test/view.client.smoke.mjs && node test/view.contrast.spec.mjs && node test/view.client.memory.spec.mjs && node test/view.live2d-map.spec.mjs && node test/view.live2d.spec.mjs"
   },
   "exports": {
     ".": "./lib/index.js",

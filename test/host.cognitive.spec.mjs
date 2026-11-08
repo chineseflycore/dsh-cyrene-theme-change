@@ -1,7 +1,7 @@
 /**
  * 认知引擎与关系层的单元测试（不起服务器、不碰磁盘）：
  *
- *   node test/cognitive.spec.mjs
+ *   node test/host.cognitive.spec.mjs
  *
  * 覆盖：切词/相似度、新鲜度、召回打分、遗忘曲线、冲突评分与处置、
  *      写入判定与分层、注入预算、情绪环、关系推进与连续天数。

@@ -160,7 +160,7 @@ dsh plugin --profile desktop add github:berhbro/dsh-cyrene-theme
 
 设置页那一行「✦ 表情包管理」只是个入口，点「打开管理器」会弹出一整页覆盖层（挂 `document.body` 上、Escape 或右上「关闭」退出；插件没有自己的路由，这是"跳转到对应页面"在本环境里的等价物）。页面里：填「名字 / 什么时候贴」→ 选文件 → 「添加」。上传路径是 `POST /cyrene/stickers`，body 是 `{ rev, name, label, when, data }`，`data` 是浏览器 `FileReader` 读出来的 `data:image/*;base64,…`：
 
-- 页面本身**不会让素材溢出去**：覆盖层 `max-height` + `overflow:hidden`、宽 `min(560px, calc(100vw - 48px))`；里面 `.cyre-manager-scroll` 才是滚动层（`flex:1 1 auto;min-height:0`）；卡片锁 `min-width:0;max-width:100%;overflow:hidden`，长名字只换行不撑格子。`test/client.smoke.mjs` 里有专门盯这条的正则断言。
+- 页面本身**不会让素材溢出去**：覆盖层 `max-height` + `overflow:hidden`、宽 `min(560px, calc(100vw - 48px))`；里面 `.cyre-manager-scroll` 才是滚动层（`flex:1 1 auto;min-height:0`）；卡片锁 `min-width:0;max-width:100%;overflow:hidden`，长名字只换行不撑格子。`test/view.client.smoke.mjs` 里有专门盯这条的正则断言。
 
 - 请求体上限放宽到 **12MB**（普通写入口还是 256KB），解码后超过 `MAX_ASSET_BYTES`（8MB）回 400 `too-large`；`data` 不是 data URL 回 400 `bad-image`；mime 与文件名后缀都不在 `png/jpg/jpeg/gif/webp/avif` 里回 400 `bad-type`。
 - 扩展名**优先信 data URL 里的 mime**（浏览器给的最准），认不出来才退回文件名后缀。
@@ -604,16 +604,16 @@ GET  /cyrene/report   # 读回最后一份报告（含上报时间）
 
 ## 已知坑
 
-- **单占位槽（`kind: single`）千万别用默认优先级抢位——会把宿主入口一起带下去。** `conversation.hero.brand.mark` 在 DSH Desktop 0.10.0 上已经被桌面模块 `dsh-desktop-client-ui` 用 `priority 0` 占了（内容就是那条鱼）；本包若也用默认 p0 注册，槽位服务会抛 `single slot "..." already has a registration at priority 0`，而这个错误会被算到**声明这个槽位的宿主入口**头上 → `web boot: 1 entry did not activate` / `Failed to load plugins` → 整个 GUI 起不来（issue #1）。注意本包那层 `try/catch` 兜不住：日志里两行是同时出现的（既有本包的 warn，也有宿主入口 failed）。所以要两件事一起做：① 注册带 `priority: -1` 去盖住宿主（契约：`lowest renders`）；② 把 `try/catch` 放进 `inject` 回调**内部**（回调可能在稍后异步执行，包在外层只挡得住同步那一次）。`test/client.smoke.mjs` 有两条回归断言盯着这两点。
-- **不要给 `[data-shell-overlay]` 加 `backdrop-filter`。** 它是 `@deepseek-ai/dsh-client-ui-layout` 里 AppFrame 的 overlayLayer（`.BynINW_overlayLayer{z-index:20;pointer-events:none;position:absolute;inset:0}`），**永远存在且铺满整帧**；给它加模糊，整个窗口都会跟着发糊。浮层要打毛玻璃就打它的直接子元素（`[data-shell-overlay] > *`）。`test/client.smoke.mjs` 里有专门盯这条的回归断言。
+- **单占位槽（`kind: single`）千万别用默认优先级抢位——会把宿主入口一起带下去。** `conversation.hero.brand.mark` 在 DSH Desktop 0.10.0 上已经被桌面模块 `dsh-desktop-client-ui` 用 `priority 0` 占了（内容就是那条鱼）；本包若也用默认 p0 注册，槽位服务会抛 `single slot "..." already has a registration at priority 0`，而这个错误会被算到**声明这个槽位的宿主入口**头上 → `web boot: 1 entry did not activate` / `Failed to load plugins` → 整个 GUI 起不来（issue #1）。注意本包那层 `try/catch` 兜不住：日志里两行是同时出现的（既有本包的 warn，也有宿主入口 failed）。所以要两件事一起做：① 注册带 `priority: -1` 去盖住宿主（契约：`lowest renders`）；② 把 `try/catch` 放进 `inject` 回调**内部**（回调可能在稍后异步执行，包在外层只挡得住同步那一次）。`test/view.client.smoke.mjs` 有两条回归断言盯着这两点。
+- **不要给 `[data-shell-overlay]` 加 `backdrop-filter`。** 它是 `@deepseek-ai/dsh-client-ui-layout` 里 AppFrame 的 overlayLayer（`.BynINW_overlayLayer{z-index:20;pointer-events:none;position:absolute;inset:0}`），**永远存在且铺满整帧**；给它加模糊，整个窗口都会跟着发糊。浮层要打毛玻璃就打它的直接子元素（`[data-shell-overlay] > *`）。`test/view.client.smoke.mjs` 里有专门盯这条的回归断言。
 - 桌面窗口是 Electron 的原生 acrylic 材质，它"拥有"窗口级的模糊。所以 `--dsw-alias-bg-base: transparent` 必须配一层不透明的画布底色，否则系统模糊会从整扇窗透出来。
-- **不要把 `backdrop-filter` 打在 `[data-composer-card]`（输入框卡片）本身上。** 发送键外面套着一个 `@deepseek-ai/dsh-client-ui-primitives` 的 `Tooltip`，它**没有开 `portal`**（别处如 `queue.save` 开了），气泡是 `position:fixed` 且要等 ResizeObserver 量到尺寸后才做视口适配。而按 CSS 规范，元素一旦有 `backdrop-filter` 就会成为 **fixed 后代的包含块**、同时形成层叠上下文——气泡的视口定位被破坏，适配逻辑就会反复换边，表现就是**鼠标停在发送键上时界面闪烁**（`delayMs:500`，正好对上"停留"）。要保留卡片的通透感，就把毛玻璃画在静态伪元素上：`[data-composer-card]{isolation:isolate}` + `[data-composer-card]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;backdrop-filter:blur(16px) saturate(160%)}`（宿主的 `.v1kfCW_panel:before` 就是这套写法）。`test/client.smoke.mjs` 里有断言专门盯"卡片自己身上不许出现 `backdrop-filter`"。
-- **深色主题下别只把 `--dsw-static-neutral-bluish-00` 调暗——浮层文字会跟着一起变暗。** 宿主 tooltip 的气泡是 `._bubble_12mhf_1{background:var(--dsw-alias-tooltip-bg);color:var(--dsw-static-neutral-bluish-00)}`、toast 用 `--dsw-alias-toast-label`（默认也指向同一个 token），**字色是硬绑的**。本主题深色块原来把 bluish-00 调成正文色 `#2a1a26`，于是"复制 / 点赞 / 在新对话分支"这些浮空按钮变成**深底深字**、糊成一片。修法是在深色块把气泡底翻成浅色：`--dsw-alias-tooltip-bg:rgba(255,246,251,.97)` 与 `--dsw-alias-toast-bg` 同值，浅色主题不动（那边本来就是深底亮字）。`test/contrast.mjs` 现在对两种模式各算一遍 tooltip / toast 文字对比度（深色 15.6:1）。
+- **不要把 `backdrop-filter` 打在 `[data-composer-card]`（输入框卡片）本身上。** 发送键外面套着一个 `@deepseek-ai/dsh-client-ui-primitives` 的 `Tooltip`，它**没有开 `portal`**（别处如 `queue.save` 开了），气泡是 `position:fixed` 且要等 ResizeObserver 量到尺寸后才做视口适配。而按 CSS 规范，元素一旦有 `backdrop-filter` 就会成为 **fixed 后代的包含块**、同时形成层叠上下文——气泡的视口定位被破坏，适配逻辑就会反复换边，表现就是**鼠标停在发送键上时界面闪烁**（`delayMs:500`，正好对上"停留"）。要保留卡片的通透感，就把毛玻璃画在静态伪元素上：`[data-composer-card]{isolation:isolate}` + `[data-composer-card]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;backdrop-filter:blur(16px) saturate(160%)}`（宿主的 `.v1kfCW_panel:before` 就是这套写法）。`test/view.client.smoke.mjs` 里有断言专门盯"卡片自己身上不许出现 `backdrop-filter`"。
+- **深色主题下别只把 `--dsw-static-neutral-bluish-00` 调暗——浮层文字会跟着一起变暗。** 宿主 tooltip 的气泡是 `._bubble_12mhf_1{background:var(--dsw-alias-tooltip-bg);color:var(--dsw-static-neutral-bluish-00)}`、toast 用 `--dsw-alias-toast-label`（默认也指向同一个 token），**字色是硬绑的**。本主题深色块原来把 bluish-00 调成正文色 `#2a1a26`，于是"复制 / 点赞 / 在新对话分支"这些浮空按钮变成**深底深字**、糊成一片。修法是在深色块把气泡底翻成浅色：`--dsw-alias-tooltip-bg:rgba(255,246,251,.97)` 与 `--dsw-alias-toast-bg` 同值，浅色主题不动（那边本来就是深底亮字）。`test/view.contrast.spec.mjs` 现在对两种模式各算一遍 tooltip / toast 文字对比度（深色 15.6:1）。
 - **不要给 `[data-sidebar-right-panel]` 加 `backdrop-filter`。** 它是 `@deepseek-ai/dsh-client-ui-sidebar-right` 里的右侧栏容器（`.OUqwTW_panel{pointer-events:none;flex-direction:column;min-width:0;display:flex;position:absolute;top:0;bottom:0;right:0}`）：自身没有背景，收起时只是把窗格 `[data-dockkit-host=dock]` 设成 `visibility:hidden`（**布局宽度仍在**）。给它加模糊，那块区域会一直保持模糊——表现就是"打开设置页后右半边发雾，关掉也不散"。毛玻璃要打在真正的窗格 `[data-dockkit-pane]` / `[data-dockkit-float]` 上（它们收起时不被绘制）。同样有回归断言盯着。
-- **不要给 `[data-conversation-scroll]` 加 `backdrop-filter`。** 同一个道理：输入框卡片就在这个滚动容器里面，而发送键那个 Tooltip 是它的后代且是 `position:fixed`——容器一变成包含块，就会重新触发上面那条"停在发送键上闪烁"。所以整页背景图开着时对话区**整列不刷白**，只把用户气泡的底色调厚、给正文一圈淡光晕。`test/client.smoke.mjs` 里有回归断言盯着这条。
+- **不要给 `[data-conversation-scroll]` 加 `backdrop-filter`。** 同一个道理：输入框卡片就在这个滚动容器里面，而发送键那个 Tooltip 是它的后代且是 `position:fixed`——容器一变成包含块，就会重新触发上面那条"停在发送键上闪烁"。所以整页背景图开着时对话区**整列不刷白**，只把用户气泡的底色调厚、给正文一圈淡光晕。`test/view.client.smoke.mjs` 里有回归断言盯着这条。
 
-- **管理器里的长列表别交给 flex 子项自己"缩"。** `.cyre-manager-scroll` 是 `display:flex;flex-direction:column` 的滚动容器，而列表（`.cyre-mem-list`）默认 `flex-shrink:1`、又写了 `min-height:0`——条目一多它就被压扁到几乎零高，卡片按自己的高度画出来、直接盖在下面的说明文字上（世界书 279 条时一眼就能看到两行字叠在一起，而滚动条根本不出现）。修法是把滚动容器的直接子项钉住：`.cyre-manager-scroll > *{flex:0 0 auto}`，让内容真的把容器撑高、由 `overflow-y:auto` 接管。`test/client.smoke.mjs` 有断言盯着这条规则在不在。
-- **桌面壳会把 `target=_blank` 的新窗口拦下来——「去看文件」这类入口只能交给宿主。** 在 DSH Desktop（Electron）里点一个 `<a target="_blank" href="...">` 什么都不会发生（主进程的 window-open 处理拒绝新窗口，也不报错），用户看到的就是「点了没反应」。更坑的是 `window.open` 的返回值也不可信：被拦时它同样可能返回一个非 null 的 WindowProxy，拿它判断成败会静默失败。所以这类入口一律走宿主进程去叫系统文件管理器：记忆是 `POST /cyrene/memory/reveal`、世界书是 `POST /cyrene/worldbook/reveal`（`revealFile()` → win32 `explorer.exe /select,`、macOS `open -R`、其它 `xdg-open` 目录），回 `{opened, path}`；拿不到窗口时至少把路径原样交回去。`test/client.smoke.mjs` 与 `test/host.smoke.mjs` 都有断言盯着这条。
+- **管理器里的长列表别交给 flex 子项自己"缩"。** `.cyre-manager-scroll` 是 `display:flex;flex-direction:column` 的滚动容器，而列表（`.cyre-mem-list`）默认 `flex-shrink:1`、又写了 `min-height:0`——条目一多它就被压扁到几乎零高，卡片按自己的高度画出来、直接盖在下面的说明文字上（世界书 279 条时一眼就能看到两行字叠在一起，而滚动条根本不出现）。修法是把滚动容器的直接子项钉住：`.cyre-manager-scroll > *{flex:0 0 auto}`，让内容真的把容器撑高、由 `overflow-y:auto` 接管。`test/view.client.smoke.mjs` 有断言盯着这条规则在不在。
+- **桌面壳会把 `target=_blank` 的新窗口拦下来——「去看文件」这类入口只能交给宿主。** 在 DSH Desktop（Electron）里点一个 `<a target="_blank" href="...">` 什么都不会发生（主进程的 window-open 处理拒绝新窗口，也不报错），用户看到的就是「点了没反应」。更坑的是 `window.open` 的返回值也不可信：被拦时它同样可能返回一个非 null 的 WindowProxy，拿它判断成败会静默失败。所以这类入口一律走宿主进程去叫系统文件管理器：记忆是 `POST /cyrene/memory/reveal`、世界书是 `POST /cyrene/worldbook/reveal`（`revealFile()` → win32 `explorer.exe /select,`、macOS `open -R`、其它 `xdg-open` 目录），回 `{opened, path}`；拿不到窗口时至少把路径原样交回去。`test/view.client.smoke.mjs` 与 `test/host.smoke.mjs` 都有断言盯着这条。
 
 - **自己的 404 别和宿主兜底的「没有这个路由」用同一个码。** 宿主对未注册的路由会回 `404 { ok:false, error:{ code:'not-found', message:'没有这个路由：POST /worldbook/reveal' } }`——如果插件自己也拿 `not-found` 表示「这个文件还没有」，客户端就没法区分「宿主半是旧版、路由压根不存在」和「文件还没生成」，于是把「请重载插件行」误报成「先抓取一次」（真踩过）。现在的分工：路由缺失＝客户端识别 `message` 里的「没有这个路由」→ 提示重载插件行；文件缺失＝插件自己回 **`409 no-worldbook`**。另外「打开文件位置」按**磁盘上有没有那个文件**判断（`stat().isFile()`），不看内存里的清单——用户手放的文件、或 store 还没载入，也该能打开。
 
@@ -625,35 +625,29 @@ GET  /cyrene/report   # 读回最后一份报告（含上报时间）
 ## 自检
 
 ```powershell
-node test/host.smoke.mjs
-node test/client.smoke.mjs
-node test/contrast.mjs
-node test/cognitive.spec.mjs
-node test/memory.pipeline.spec.mjs
-node test/memory.ledger.spec.mjs
-node test/memory.compress.spec.mjs
-node test/memory.tools.spec.mjs
-node test/client.memory.spec.mjs
+npm test         # 全量：host + view，按 package.json 里的固定顺序串行
+npm run test:host
+npm run test:view
 ```
 
-一次 `npm test` 共 **573 项**（152 + 178 + 34 + 38 + 24 + 36 + 29 + 22 + 23 + 6 + 18 + 13），全部跑在 `mkdtemp` 临时目录里（`TMPDIR` 指到数据盘），不碰真实的 `~/.dsh`。
+一次 `npm test` 共 **630 项**（152 + 178 + 34 + 38 + 24 + 36 + 29 + 22 + 36 + 21 + 23 + 6 + 18 + 13；其中 `test:host` 376 项、`test:view` 254 项），全部跑在 `mkdtemp` 临时目录里（`TMPDIR` 指到数据盘），不碰真实的 `~/.dsh`。
 
 `host.smoke.mjs` 152 项断言，全部跑在临时目录里（脚本自己把 `DSH_HOME` 指过去，不碰真实的 `~/.dsh`）：section 名与 order 回退、默认底稿、`/cyrene/state` 的信封与响应头、落盘与跨"重启"读回、重挂 section 的 disposer 语义、`enabled=false` 与空白 persona、404、超过 256KB 的请求体，**rev 乐观并发**（缺 rev 400、过期 rev 409 且不改状态、成功写入 rev+1、重启后旧 rev 依然被拒、`lastWrite` 诊断记录被拒的尝试），**取证旁路**（`POST /cyrene/report` 存内存、`GET` 读回、超 128KB 400 拒收且不覆盖上一份、全程不碰 `rev`/状态/磁盘），**表情包**（清单解析出 11 项且都能取到字节、`Content-Type` 与长度对得上、缓存与 `nosniff` 头、未知 id 404、`stickers:false` 之后系统提示词里不再有「【表情包】」并落盘、再打开回来），以及**欢迎页形象**（`/cyrene/state` 里的 `hero` 四项、`GET /cyrene/hero` 回真图字节、缓存/nosniff/`ETag`、带对 `ETag` 回 304、改欢迎语立即生效且落盘、`../` 越界与不存在的文件都只是 `ready:false` 而不是 500、改回默认后重新就绪），以及**表情包管理**（新装的状态文件带 `stickerSize: 96` 与空 `customStickers`；上传成功回 `{state, stickers}` 两个快照、清单里那一项 `custom: true` 且 `label`/`when` 原样保留、新图能从 `/cyrene/sticker/<id>` 读回同样长度的字节、条目落盘、人格 section 立刻含新名字与时机；上传同样受 rev 闸门管、非 data URL 400 `bad-image`、类型不认识 400 `bad-type`、解码后超 8MB 400 `too-large` 且磁盘不留东西；`stickerSize` 9999→320 / 10→48 / 128.4→128 并落盘；删除后清单为空、文件也没了、人格附录不再提它；删不存在的 id（含 `../../etc/passwd` 这种写法）404 `not-found`），以及**背景图**（`/cyrene/state` 里的 `background` 五项默认值、清单回 `{ error, folder: 'Background', items }` 且每项 `url` 正好是 `/cyrene/background/<encodeURIComponent(id)>`、字节路由的长度/类型/缓存/`nosniff` 头、未知名字与 `..%2F..%2Fpackage.json` 都只是 404、脏值补丁被夹住或原样保留（`dim 5→0.85`、`interval 3→15`、`enabled:'no'` 不动、`current:'../outside.jpeg'` 不动）、正常补丁确实落盘、改回默认），**背景管理器**（补丁里带老的 `darkImage` 键会被忽略、不写进状态；上传成功回 `{ state, backgrounds }` 两个快照、自传项 `custom: true` 且显示名用 `label`、随包那几张不算 custom、字节能从同一条路由读回、条目落盘；上传同样受 rev 闸门管、非 data URL 400 `bad-image`、类型不认识 400 `bad-type`；**随包那张删不掉**（404 `not-found`）；把自传那张设成起点与深色后再删，条目／清单／`current`／`darkImage` 一起收拾干净、文件也真的从磁盘删掉），以及**版本号**（`/cyrene/state` 快照里的 `version` 与安装目录 `package.json` 的 `version` 一致且非空），以及**长期记忆**（默认是空清单、加一条时正文折叠空白/标签按逗号顿号切开/
 ev 自增、记忆写在自己的文件里且不含 persona、缺 
 ev → 400、过期 
 ev → 409、空正文 → 400、关掉只是不再注入而不删数据、再打开数据还在、未知动作 → 400、删不存在的 id → 404、删完 count 归零），以及**世界书**（索引回条数 / 版本 / 按角色汇总且**不带正文**、有库时挂上 `cyrene:worldbook` 且 order = 人格 + 10、排在记忆之前、未知动作 400 `bad-action`、原文视图 `text/plain` + `no-store` 且能解析、清空后条目归零且文件真删、清空后那行 section 也卸掉、主题 section 不受影响、换一份库再「重新载入」跟着换版本号）。
 
-`client.smoke.mjs` 178 项断言，用最小 DOM / react / fetch 桩在 node 里把客户端 bundle 跑一遍：loader 注册与导出、6 个 effect、样式表注入与带 `data-plugin-css`、body 作用域与卸载还原、三个槽位的 name（含欢迎页单占位槽不带 id/order、注册带 `priority: -1`、**宿主已占位时注册失败不外溢、另外两个槽位照常注册**）、按宿主状态打 `data-cyrene-skin`、宿主不可达时仍能装上；**回归项：毛玻璃不落在整帧 overlay 层本身上、不落在右侧栏容器 `[data-sidebar-right-panel]` 上、只落在浮层的直接子元素与真正的窗格 `[data-dockkit-pane]`/`[data-dockkit-float]` 上、html 画布有不透明兜底**；**取证扫描的挑选逻辑**、**取证通道的自我修复**（宿主半还没有这条路由时开机照样上报、被 404 拒收后下一拍重试、内容没变就不重复上报）、**表情包管理器**（编辑器里只剩一行入口：一句「N 张」概况 + 「打开管理器」按钮，内嵌网格/滑杆/诊断复选框都不在了；点入口弹出覆盖层再按清单渲染卡片、`img.src` 指向宿主半的字节路由而不是 `file://`、点「关闭」后覆盖层真的从 `body` 上摘掉、表情包开关默认按宿主值、关掉只发自己那个字段）；**对话界面微调**（欢迎页的头像与艺术字规则、**头像是一整张贴纸：不画边框/底盘/圆角/遮罩、直接用素材自己的 alpha**、**整行纯装饰：`pointer-events:none` + `user-select:none` + `cursor:default`，`img` 另带 `-webkit-user-drag:none` 与 `draggable:false`**、藏掉内置文案的两种落点与官方「预览版」徽标、`:has()` 收成单列、艺术字的字栈以方正舒体打头且**收在无衬线**（同时断言样式表里不会出现行楷/楷体/`serif`）、粉 → 白渐变的确切色标与粉边、`prefers-reduced-motion`、占位提示的 `color:transparent` + `::after` 文案、**`::after` 必须 `position:absolute;left:0` 钉在容器左上角**且明写无衬线字栈、闸门只认"默认/欢迎页默认"两个前缀且没有无闸门的写法、状态类提示没被写进规则、以及欢迎页组件首帧真的渲染出指向 `/cyrene/hero` 的 `img`、音符合 `🎵` 被拆成单独 span、宿主说 `ready:false` 时不挂坏图、设置页标题旁的版本号标签取自宿主快照）；以及**长期记忆**（设置页入口只剩一行、空状态有说明、点入口弹出覆盖层、记住 的 POST 带记忆自己的 `rev` 与 `action:add`、卡片渲染出正文与日期/标签、概况行跟着刷新、搜索只在本地过滤不发请求、搜不到给一句提示、删除带 `action:remove` 与 id、关掉发 `action:toggle` 且概况写「已关闭」、点 ✕ 把覆盖层从 `body` 上摘掉）；并且**真的把设置页组件跑起来**驱动编辑器——开关改动只发自己那个字段（不再回写缓存快照）、保存按钮只提交改过的 persona、每次写入都带上宿主的 rev、收到 409 后自动重新载入并按宿主的值回正开关；**表情包管理器页**——诊断复选框已经从编辑器里取消（也不在管理器里）；大小滑杆按宿主值回显、拖动（`input`）只改 CSS 变量不落盘、松手（`change`）才 `save` 且**只发 `stickerSize` 这一个字段**；没选文件时「添加」禁用、选文件后可点、上传 POST 带 `rev`/`name`/`label`/`when`/`data`（data 以 `data:image/png;base64,` 开头）、上传成功后网格多一张且只有自添加的那张带「删除」按钮与 `data-id`、点删除走 `/cyrene/stickers/remove` 并带上 id 与 rev、删完编辑器入口那句概况也跟着回到「2 张」；以及**回归：卡片自己身上不许有 `backdrop-filter`（只能画在 `::before` 上）、毛玻璃组齐全且已经不再挂诊断闸门、`--cyre-sticker-size` 与 `img[alt^="昔涟·"]` 两条贴图大小规则、管理器不会让素材超出页面范围（外层封顶 + 内层滚动 + 卡片锁宽）**；以及**背景图**——`.cyre-bg` 层里铺好两层交叉淡入的图与一层色纱、并且是 `position:fixed` + `z-index:-1` + `pointer-events:none`（不占布局、不接指针）、对话列纸面确实有圆角与底色、**回归：`[data-conversation-scroll]` 上不许出现 `backdrop-filter`**；清单请求带 `reload=1`、`--cyre-bg-dim` 与 `data-cyre-bg` 跟着宿主状态走、缩略图 2 张且 `src` 指向字节路由而不是 `file:`、起点那张带 `data-on="1"` 且真的铺在图层上、概况行显示张数；关开关**只发 `{ background: { enabled: false } }` 这一个键**、点缩略图发 `{ background: { current } }` 且高亮与图层一起换、**「下一张」和自动轮换都不写宿主**（这段里没有任何 POST 体含 `"current"`）、浓度拖动只改 CSS 变量与标签、松手才落盘**；以及**背景管理器**（编辑器里只剩「打开管理器」那一行，网格 / 滑杆 / 「下一张」都不在设置页了；点入口弹出挂在 `body` 上的覆盖层、管理器按清单渲染卡片、缩略图**照用宿主给的 `url`**（`?v=2` 的查询串原样保留）、自传那张才有「删除」按钮、每张卡片上的「深色」绑图按钮已经取消（只剩缩略图）；管理器顶部的「浅色 / 深色」两档调的是宿主的 `setTheme('dark')` / `setTheme('light')` 且**一个字节的插件状态都不写**、高亮与「现在是哪种外观」那行跟着换；**切到深色不换背景**（重铺时用的还是用户选的那张起点）；上传 POST 到 `/cyrene/backgrounds` 且带 `rev`/`name`/`label`/`data`、删除 POST 到 `/cyrene/backgrounds/remove` 且带 id 与 rev；窄屏媒体查询真的收住了欢迎页：缩字号 / 允许换行 / 浮层宽度）**；以及**世界书**（设置页只有一行入口 + 一句「N 条（vX）」概况、点开是覆盖层、元信息行写版本 / 条数 / 角色数 / 抓取日期与文件路径、**抓到的条目不铺在面板里：列表、搜索框、原文预览都不在了**、抓取发 `action:fetch` 且元信息与概况一起更新、**「打开文件位置」发 `POST /cyrene/worldbook/reveal`（交给宿主叫系统文件管理器，不做成外链）**、清空发 `action:clear` 并回到空状态、点 ✕ 把覆盖层摘掉）**。
+`view.client.smoke.mjs` 178 项断言，用最小 DOM / react / fetch 桩在 node 里把客户端 bundle 跑一遍：loader 注册与导出、6 个 effect、样式表注入与带 `data-plugin-css`、body 作用域与卸载还原、三个槽位的 name（含欢迎页单占位槽不带 id/order、注册带 `priority: -1`、**宿主已占位时注册失败不外溢、另外两个槽位照常注册**）、按宿主状态打 `data-cyrene-skin`、宿主不可达时仍能装上；**回归项：毛玻璃不落在整帧 overlay 层本身上、不落在右侧栏容器 `[data-sidebar-right-panel]` 上、只落在浮层的直接子元素与真正的窗格 `[data-dockkit-pane]`/`[data-dockkit-float]` 上、html 画布有不透明兜底**；**取证扫描的挑选逻辑**、**取证通道的自我修复**（宿主半还没有这条路由时开机照样上报、被 404 拒收后下一拍重试、内容没变就不重复上报）、**表情包管理器**（编辑器里只剩一行入口：一句「N 张」概况 + 「打开管理器」按钮，内嵌网格/滑杆/诊断复选框都不在了；点入口弹出覆盖层再按清单渲染卡片、`img.src` 指向宿主半的字节路由而不是 `file://`、点「关闭」后覆盖层真的从 `body` 上摘掉、表情包开关默认按宿主值、关掉只发自己那个字段）；**对话界面微调**（欢迎页的头像与艺术字规则、**头像是一整张贴纸：不画边框/底盘/圆角/遮罩、直接用素材自己的 alpha**、**整行纯装饰：`pointer-events:none` + `user-select:none` + `cursor:default`，`img` 另带 `-webkit-user-drag:none` 与 `draggable:false`**、藏掉内置文案的两种落点与官方「预览版」徽标、`:has()` 收成单列、艺术字的字栈以方正舒体打头且**收在无衬线**（同时断言样式表里不会出现行楷/楷体/`serif`）、粉 → 白渐变的确切色标与粉边、`prefers-reduced-motion`、占位提示的 `color:transparent` + `::after` 文案、**`::after` 必须 `position:absolute;left:0` 钉在容器左上角**且明写无衬线字栈、闸门只认"默认/欢迎页默认"两个前缀且没有无闸门的写法、状态类提示没被写进规则、以及欢迎页组件首帧真的渲染出指向 `/cyrene/hero` 的 `img`、音符合 `🎵` 被拆成单独 span、宿主说 `ready:false` 时不挂坏图、设置页标题旁的版本号标签取自宿主快照）；以及**长期记忆**（设置页入口只剩一行、空状态有说明、点入口弹出覆盖层、记住 的 POST 带记忆自己的 `rev` 与 `action:add`、卡片渲染出正文与日期/标签、概况行跟着刷新、搜索只在本地过滤不发请求、搜不到给一句提示、删除带 `action:remove` 与 id、关掉发 `action:toggle` 且概况写「已关闭」、点 ✕ 把覆盖层从 `body` 上摘掉）；并且**真的把设置页组件跑起来**驱动编辑器——开关改动只发自己那个字段（不再回写缓存快照）、保存按钮只提交改过的 persona、每次写入都带上宿主的 rev、收到 409 后自动重新载入并按宿主的值回正开关；**表情包管理器页**——诊断复选框已经从编辑器里取消（也不在管理器里）；大小滑杆按宿主值回显、拖动（`input`）只改 CSS 变量不落盘、松手（`change`）才 `save` 且**只发 `stickerSize` 这一个字段**；没选文件时「添加」禁用、选文件后可点、上传 POST 带 `rev`/`name`/`label`/`when`/`data`（data 以 `data:image/png;base64,` 开头）、上传成功后网格多一张且只有自添加的那张带「删除」按钮与 `data-id`、点删除走 `/cyrene/stickers/remove` 并带上 id 与 rev、删完编辑器入口那句概况也跟着回到「2 张」；以及**回归：卡片自己身上不许有 `backdrop-filter`（只能画在 `::before` 上）、毛玻璃组齐全且已经不再挂诊断闸门、`--cyre-sticker-size` 与 `img[alt^="昔涟·"]` 两条贴图大小规则、管理器不会让素材超出页面范围（外层封顶 + 内层滚动 + 卡片锁宽）**；以及**背景图**——`.cyre-bg` 层里铺好两层交叉淡入的图与一层色纱、并且是 `position:fixed` + `z-index:-1` + `pointer-events:none`（不占布局、不接指针）、对话列纸面确实有圆角与底色、**回归：`[data-conversation-scroll]` 上不许出现 `backdrop-filter`**；清单请求带 `reload=1`、`--cyre-bg-dim` 与 `data-cyre-bg` 跟着宿主状态走、缩略图 2 张且 `src` 指向字节路由而不是 `file:`、起点那张带 `data-on="1"` 且真的铺在图层上、概况行显示张数；关开关**只发 `{ background: { enabled: false } }` 这一个键**、点缩略图发 `{ background: { current } }` 且高亮与图层一起换、**「下一张」和自动轮换都不写宿主**（这段里没有任何 POST 体含 `"current"`）、浓度拖动只改 CSS 变量与标签、松手才落盘**；以及**背景管理器**（编辑器里只剩「打开管理器」那一行，网格 / 滑杆 / 「下一张」都不在设置页了；点入口弹出挂在 `body` 上的覆盖层、管理器按清单渲染卡片、缩略图**照用宿主给的 `url`**（`?v=2` 的查询串原样保留）、自传那张才有「删除」按钮、每张卡片上的「深色」绑图按钮已经取消（只剩缩略图）；管理器顶部的「浅色 / 深色」两档调的是宿主的 `setTheme('dark')` / `setTheme('light')` 且**一个字节的插件状态都不写**、高亮与「现在是哪种外观」那行跟着换；**切到深色不换背景**（重铺时用的还是用户选的那张起点）；上传 POST 到 `/cyrene/backgrounds` 且带 `rev`/`name`/`label`/`data`、删除 POST 到 `/cyrene/backgrounds/remove` 且带 id 与 rev；窄屏媒体查询真的收住了欢迎页：缩字号 / 允许换行 / 浮层宽度）**；以及**世界书**（设置页只有一行入口 + 一句「N 条（vX）」概况、点开是覆盖层、元信息行写版本 / 条数 / 角色数 / 抓取日期与文件路径、**抓到的条目不铺在面板里：列表、搜索框、原文预览都不在了**、抓取发 `action:fetch` 且元信息与概况一起更新、**「打开文件位置」发 `POST /cyrene/worldbook/reveal`（交给宿主叫系统文件管理器，不做成外链）**、清空发 `action:clear` 并回到空状态、点 ✕ 把覆盖层摘掉）**。
 
-`contrast.mjs` 34 项断言，从 `lib/client.js` 里抠出本包写下的 `--dsw-alias-*` token，把半透明面板 alpha 合成到渐变背景上（取粉最浓、层最透的最不利一角），算 WCAG 对比度：正文 10.7:1（浅）/12.1:1（深），次级与说明文字 ≥4.5:1，语义状态色 ≥3:1（error / warn-label ≥4.5:1），自绘主按钮上的字 ≥4.5:1，**浮空的 tooltip / toast 文字两种模式各算一遍**（宿主把气泡字色硬绑在 `--dsw-static-neutral-bluish-00` 上，深色主题要是只把这个 token 调暗就会深底深字——现在深色 15.6:1）。**为了过这些线，浅色主题的 brand 填充、caption/tertiary/deep-diving、state-\* 都比纯"糖果粉"深了一档**——粉色仍然在，只是不再是白字压浅粉那种读不清的搭配。
+`view.contrast.spec.mjs` 34 项断言，从 `lib/client.js` 里抠出本包写下的 `--dsw-alias-*` token，把半透明面板 alpha 合成到渐变背景上（取粉最浓、层最透的最不利一角），算 WCAG 对比度：正文 10.7:1（浅）/12.1:1（深），次级与说明文字 ≥4.5:1，语义状态色 ≥3:1（error / warn-label ≥4.5:1），自绘主按钮上的字 ≥4.5:1，**浮空的 tooltip / toast 文字两种模式各算一遍**（宿主把气泡字色硬绑在 `--dsw-static-neutral-bluish-00` 上，深色主题要是只把这个 token 调暗就会深底深字——现在深色 15.6:1）。**为了过这些线，浅色主题的 brand 填充、caption/tertiary/deep-diving、state-\* 都比纯"糖果粉"深了一档**——粉色仍然在，只是不再是白字压浅粉那种读不清的搭配。
 
-`memory.ledger.spec.mjs` 36 项：`sha256` 已知向量与 `len` 口径、`init`/`sync`/`verify` 语义（老记录绝不覆盖、坏记录清洗、未入账不算失败）、`tools/memory-ledger.mjs` 三条命令的真实退出码与输出（含「改正文 → 1」「删一条 → missing」两个负例），以及插件里的 `/cyrene/memory/ledger`、`/cyrene/memory/health`、写入后自动补账、手改/删除后的 `BROKEN` / `missing`。
+`host.memory.ledger.spec.mjs` 36 项：`sha256` 已知向量与 `len` 口径、`init`/`sync`/`verify` 语义（老记录绝不覆盖、坏记录清洗、未入账不算失败）、`tools/memory-ledger.mjs` 三条命令的真实退出码与输出（含「改正文 → 1」「删一条 → missing」两个负例），以及插件里的 `/cyrene/memory/ledger`、`/cyrene/memory/health`、写入后自动补账、手改/删除后的 `BROKEN` / `missing`。
 
-`memory.compress.spec.mjs` 29 项：首句 / 标签并集 / 候选排序（成色最低优先、同成色最老优先）/ 摘要 ≤600 字、120 条阈值触发、20 条来源转 `archived`、成色取均值、注入不重复展示来源（即使来源被召回重新点亮）、重新加载后来源仍是 `archived`、回落到阈值以下不再压缩。
+`host.memory.compress.spec.mjs` 29 项：首句 / 标签并集 / 候选排序（成色最低优先、同成色最老优先）/ 摘要 ≤600 字、120 条阈值触发、20 条来源转 `archived`、成色取均值、注入不重复展示来源（即使来源被召回重新点亮）、重新加载后来源仍是 `archived`、回落到阈值以下不再压缩。
 
-`memory.tools.spec.mjs` 22 项：`cyrene_memory_pin` 把成色抬到 0.7、取消回 0.69 且 reload 后不被自动钉住复活、不存在的 id、`POST /cyrene/memory { action:'pin' }` 与 rev 闸门、`cyrene_memory_stats` 的 counts / ledger / 健康一行 / `output.render`。
+`host.memory.tools.spec.mjs` 22 项：`cyrene_memory_pin` 把成色抬到 0.7、取消回 0.69 且 reload 后不被自动钉住复活、不存在的 id、`POST /cyrene/memory { action:'pin' }` 与 rev 闸门、`cyrene_memory_stats` 的 counts / ledger / 健康一行 / `output.render`。
 
-`client.memory.spec.mjs` 23 项：设置页（与浮动面板共用编辑器）里两张新卡片、L0/L1/关系字段来自 `GET /cyrene/memory/profile`、layer 徽章、成色条宽度（0.5 → 50%）、`archived` / `aging` 灰显、摘要标记、钉住 / 取消钉住的 POST、`active` / `aging` / `archived` 本地筛选、样式复用现有变量。
+`view.client.memory.spec.mjs` 23 项：设置页（与浮动面板共用编辑器）里两张新卡片、L0/L1/关系字段来自 `GET /cyrene/memory/profile`、layer 徽章、成色条宽度（0.5 → 50%）、`archived` / `aging` 灰显、摘要标记、钉住 / 取消钉住的 POST、`active` / `aging` / `archived` 本地筛选、样式复用现有变量。
 
 ## 版权与致谢
 
@@ -672,7 +666,12 @@ dsh-cyrene-theme/
   package.json          dsh.bundle.patch + dsh.client（platform: web）
   cordis.patch.yml      插件树插入声明
   lib/index.js          宿主半（ESM）：系统提示词 section（人格 + 世界书索引 + 记忆 + 表情包）+ /cyrene/state 路由 + 落盘 + 表情包清单/字节路由 + 表情包上传/删除 + /cyrene/hero + 背景清单/字节路由 + 背景上传/删除 + 长期记忆存储 / 路由 / 六个工具 + 账本 / 健康路由 + 压缩反思 + 世界书存储 / 路由 / 检索工具 + 桌宠阶段投影（/cyrene/pet）与 Live2D 素材字节路由（/cyrene/model/*、/cyrene/live2dcubismcore.min.js）
-  lib/ledger.js         记忆账本（sha256 / init / sync / verify；同步只补新 id，老记录绝不覆盖）
+  lib/host/             宿主侧可独立模块（不依赖 DSH 上下文，可单测 / 命令行复用）
+  lib/host/cognitive.js 认知记忆纯函数（切词 / 召回打分 / 遗忘曲线 / 冲突评定 / 分层 / 注入预算 / 情绪环）
+  lib/host/ledger.js    记忆账本（sha256 / init / sync / verify；同步只补新 id，老记录绝不覆盖）
+  lib/host/relationship.js 关系与情绪（信号推导 / 推进 / 阶段 / 每日摘要 / nextCareCue / 注入文本）
+  lib/host/memory-llm.js 云端记忆整理（JSON 容错解析 / provider 解析 / 超时 / 永远回退规则层）
+  lib/host/worldbook.js 世界书（清单解析 / 抓取合并 / 打包 / 检索；纯数据转换）
   lib/live2d-map.js     情绪 → Live2D 表情 / 动作的纯函数映射（pickEmotionPresentation / shouldPlayEmotionMotion）
   lib/client.js         客户端半（手写 CJS bundle，无需构建）：样式表 + body 作用域 + 三个槽位 + 界面微调 + 整页背景层与对话内容的可读处理 + 设置面板（含「画像与关系」「记忆管理增强」两张卡）+ 独立的表情包管理器页 / 背景管理器页 / 长期记忆页 / 世界书页 + Live2D 桌宠（默认关闭）与情绪 / 阶段联动
   docs/memory-system-spec.md  记忆系统实施单原文（顶部一行来源说明；与 README「规格与来源」逐条对应）
@@ -693,16 +692,18 @@ dsh-cyrene-theme/
   tools/hero-cutout.py       把白底方形素材抠成透明 PNG（给没有透明通道的素材用）
   tools/build-worldbook.mjs  从官方 wiki 接口抓取并转换成世界书（`--source` 可读本地缓存的原始响应）
   tools/memory-ledger.mjs    记忆账本命令行（`--init` / `--sync` / `--verify`；verify 失败退出码 1）
-  test/host.smoke.mjs   宿主半自检（node 直接跑，无需依赖）
-  test/client.smoke.mjs 客户端半自检（stub DOM/react/fetch）
-  test/contrast.mjs     主题 token 的 WCAG 对比度自检
-  test/cognitive.spec.mjs      认知记忆纯函数自检
-  test/memory.pipeline.spec.mjs 记忆管线集成自检（工具 / 路由 / session 事件）
-  test/memory.ledger.spec.mjs  账本与每日健康自检（纯函数 + 命令行 + 插件集成）
-  test/memory.compress.spec.mjs 压缩 / 反思自检
-  test/live2d-map.spec.mjs     情绪 → 表情 / 动作映射纯函数自检
-  test/live2d.host.spec.mjs    桌宠宿主半自检（state.pet / 模型路由 / 阶段投影）
-  test/live2d.client.spec.mjs  桌宠客户端自检（PIXI 桩 / 情绪表情 / 面板开关）
-  test/memory.tools.spec.mjs   pin / stats 工具与 pin 路由自检
-  test/client.memory.spec.mjs  面板两张新卡片自检（画像与关系 / 记忆管理增强）
+  test/host.smoke.mjs                宿主半自检（node 直接跑，无需依赖）
+  test/host.cognitive.spec.mjs       认知记忆纯函数自检
+  test/host.memory.pipeline.spec.mjs 记忆管线集成自检（工具 / 路由 / session 事件）
+  test/host.memory.ledger.spec.mjs   账本与每日健康自检（纯函数 + 命令行 + 插件集成）
+  test/host.memory.compress.spec.mjs 压缩 / 反思自检
+  test/host.memory.tools.spec.mjs    pin / stats 工具与 pin 路由自检
+  test/host.memory-llm.spec.mjs      云端记忆整理自检（解析 / 目标解析 / 规则降级）
+  test/host.memory-profile.spec.mjs  画像提升与覆盖留痕自检
+  test/host.live2d.spec.mjs          桌宠宿主半自检（state.pet / 模型路由 / 阶段投影）
+  test/view.client.smoke.mjs         客户端半自检（stub DOM/react/fetch）
+  test/view.client.memory.spec.mjs   面板两张新卡片自检（画像与关系 / 记忆管理增强）
+  test/view.contrast.spec.mjs        主题 token 的 WCAG 对比度自检
+  test/view.live2d-map.spec.mjs      情绪 → 表情 / 动作映射纯函数自检
+  test/view.live2d.spec.mjs          桌宠客户端自检（PIXI 桩 / 情绪表情 / 面板开关）
 ```
