@@ -1,7 +1,7 @@
 # dsh-cyrene-theme · 昔涟主题
 
 [![npm](https://img.shields.io/npm/v/dsh-cyrene-theme?label=npm&color=e87cae)](https://www.npmjs.com/package/dsh-cyrene-theme)
-[![license](https://img.shields.io/badge/license-MIT-e87cae)](LICENSE)
+[![license](https://img.shields.io/badge/license-AGPL--3.0-e87cae)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/berhbro/dsh-cyrene-theme?color=e87cae)](https://github.com/berhbro/dsh-cyrene-theme)
 
 把 DSH Web GUI 换成《崩坏：星穹铁道》昔涟（Cyrene）的粉白渐变毛玻璃主题，把 agent 的人格设定改成昔涟——人格提示词可以直接在侧边栏里改——让她在该有情绪的时候贴一张自己的表情包，把新会话欢迎页的鱼换成她、顺手把输入框的默认提示换成她的话，还能把整页背景换成 `Background/` 里放的那几张图（可以在面板里开关、选起点、自动轮换，也能自己上传新的；深色模式下还能自动换成指定的那一张）。
@@ -10,7 +10,9 @@
 >
 > Install: `dsh plugin --profile web add dsh-cyrene-theme` (npm, pinned version) or `… add github:berhbro/dsh-cyrene-theme` (tracks the latest commit) — then reload the page. UI text is Chinese.
 >
-> **Unofficial fan project.** Cyrene and all *Honkai: Star Rail* character art, names and assets are © miHoYo / HoYoverse, used here as non-commercial fan work. Not affiliated with or endorsed by miHoYo, HoYoverse or DeepSeek — see 「版权与致谢」 below.
+> **Licensed under AGPL-3.0.** Modified versions and network services built on this project must also be open-sourced under the same license. See 「许可证」 below.
+>
+> **Unofficial fan project.** Cyrene and all *Honkai: Star Rail* character art, names and assets are © miHoYo / HoYoverse, used here as non-commercial fan work. Not affiliated with or endorsed by miHoYo, HoYoverse or DeepSeek — see 「致谢」 below.
 
 ## 能力
 
@@ -415,6 +417,16 @@ node tools/memory-ledger.mjs --verify   # 备份前对账；对不上退出码 1
 - **画像与关系**：L0 五个字段、L1 三个字段、关系阶段、当前情绪、`nextCareCue`；数据来自 `GET /cyrene/memory/profile`，读不到时只影响这张卡。
 - **记忆管理增强**：每条带 `layer` 徽章与成色条（0..1 转成宽度）、`archived` / `aging` 状态灰显、摘要条目带「摘要」标记；可以直接「钉住 / 取消钉住」（走 `POST /cyrene/memory { action:'pin' }`），也能按 `active` / `aging` / `archived` 筛选（纯本地过滤，不发请求）。
 
+### 记忆星图
+
+「✦ 昔涟」面板里多了一行「✦ 记忆星图」：点开是一整页覆盖层（和背景管理器同一套开合方式，Esc / ✕ 关闭），把长期记忆画成一张原生 canvas 2D 力导向星图——零依赖，渲染与力学都是本项目自己写的；设计思路参考 [dsh-xingxi](https://github.com/Yuuyuko-uu/dsh-xingxi)，仅参考设计，未复制其代码。
+
+- **节点**：L0 恒星（暖白、最大）、L1 行星（淡粉）、L2 星尘（灰蓝、最小）、摘要（紫）；亮度由成色 `weight` 与新鲜度共同决定，越新越亮，大小再由层 / `kind` 加成。
+- **边**：摘要红、冲突橙虚线、标签灰、同层淡灰、引用青、语义极淡；悬停一颗星只提亮它和邻接，其余压暗。
+- **交互**：搜索框按正文 / 标签 / 画像字段压暗不命中；点星弹卡片（正文、标签、成色、状态、时间）；拖拽平移、滚轮缩放、「重置视角」回到初始机位、「连线」开关收起所有边。
+- **取数**：`GET /cyrene/memory/graph` 返回 `{ ok:true, value:{ nodes, edges, generatedAt } }`；打开面板时拉一次，「刷新」带 `?reload=1` 强制宿主重读磁盘。宿主侧上限 300 节点 / 1200 边 / 190KB，画像字段优先保留。
+- **性能**：力导向冷却后自动停掉 `requestAnimationFrame`；页面隐藏时立即停帧，回来再续上。
+
 ### 一条建议
 
 默认人格里没有「要多记东西」的指令。想让它主动积累，就在人格底稿末尾加一句：
@@ -480,7 +492,7 @@ node tools/memory-ledger.mjs --verify   # 备份前对账；对不上退出码 1
 
 ## 桌宠与情绪联动
 
-模型素材来自 `dsh-cyrene` 包（MIT，模型作者授权），整目录拷进本包 `assets/cyrene/`，相对路径保持不变：
+模型素材来源为 `dsh-cyrene` / `Cyrene-Agent`，整目录拷进本包 `assets/cyrene/`，相对路径保持不变。**授权状态待确认**（见 [`NOTICE`](NOTICE)）：随包分发仅供个人非商业使用，如权利人提出异议将移除。
 
 ```
 assets/cyrene/
@@ -576,7 +588,7 @@ node tools/build-worldbook.mjs --source ./wiki-index.json   # 用已经存下来
 
 ### 关于数据来源
 
-库是从**官方 wiki 的公开接口**抓下来的游戏设定文本，转换脚本与插件一起放进仓库，**抓下来的正文不进仓库、也不随包分发**（谁用谁自己拉一次）。内容以官方当前版本为准，`sourceVersion` 会跟着接口的 `current_version` 走；角色名、美术素材的版权说明见下面「版权与致谢」。
+库是从**官方 wiki 的公开接口**抓下来的游戏设定文本，转换脚本与插件一起放进仓库，**抓下来的正文不进仓库、也不随包分发**（谁用谁自己拉一次）。内容以官方当前版本为准，`sourceVersion` 会跟着接口的 `current_version` 走；角色名、美术素材的版权说明见下面「致谢」。
 
 ## 取证旁路（诊断用）
 
@@ -630,7 +642,7 @@ npm run test:host
 npm run test:view
 ```
 
-一次 `npm test` 共 **630 项**（152 + 178 + 34 + 38 + 24 + 36 + 29 + 22 + 36 + 21 + 23 + 6 + 18 + 13；其中 `test:host` 376 项、`test:view` 254 项），全部跑在 `mkdtemp` 临时目录里（`TMPDIR` 指到数据盘），不碰真实的 `~/.dsh`。
+一次 `npm test` 共 **650 项**（152 + 178 + 34 + 24 + 36 + 29 + 28 + 22 + 36 + 21 + 23 + 30 + 6 + 18 + 13；其中 `test:host` 366 项、`test:view` 284 项），全部跑在 `mkdtemp` 临时目录里（`TMPDIR` 指到数据盘），不碰真实的 `~/.dsh`。
 
 `host.smoke.mjs` 152 项断言，全部跑在临时目录里（脚本自己把 `DSH_HOME` 指过去，不碰真实的 `~/.dsh`）：section 名与 order 回退、默认底稿、`/cyrene/state` 的信封与响应头、落盘与跨"重启"读回、重挂 section 的 disposer 语义、`enabled=false` 与空白 persona、404、超过 256KB 的请求体，**rev 乐观并发**（缺 rev 400、过期 rev 409 且不改状态、成功写入 rev+1、重启后旧 rev 依然被拒、`lastWrite` 诊断记录被拒的尝试），**取证旁路**（`POST /cyrene/report` 存内存、`GET` 读回、超 128KB 400 拒收且不覆盖上一份、全程不碰 `rev`/状态/磁盘），**表情包**（清单解析出 11 项且都能取到字节、`Content-Type` 与长度对得上、缓存与 `nosniff` 头、未知 id 404、`stickers:false` 之后系统提示词里不再有「【表情包】」并落盘、再打开回来），以及**欢迎页形象**（`/cyrene/state` 里的 `hero` 四项、`GET /cyrene/hero` 回真图字节、缓存/nosniff/`ETag`、带对 `ETag` 回 304、改欢迎语立即生效且落盘、`../` 越界与不存在的文件都只是 `ready:false` 而不是 500、改回默认后重新就绪），以及**表情包管理**（新装的状态文件带 `stickerSize: 96` 与空 `customStickers`；上传成功回 `{state, stickers}` 两个快照、清单里那一项 `custom: true` 且 `label`/`when` 原样保留、新图能从 `/cyrene/sticker/<id>` 读回同样长度的字节、条目落盘、人格 section 立刻含新名字与时机；上传同样受 rev 闸门管、非 data URL 400 `bad-image`、类型不认识 400 `bad-type`、解码后超 8MB 400 `too-large` 且磁盘不留东西；`stickerSize` 9999→320 / 10→48 / 128.4→128 并落盘；删除后清单为空、文件也没了、人格附录不再提它；删不存在的 id（含 `../../etc/passwd` 这种写法）404 `not-found`），以及**背景图**（`/cyrene/state` 里的 `background` 五项默认值、清单回 `{ error, folder: 'Background', items }` 且每项 `url` 正好是 `/cyrene/background/<encodeURIComponent(id)>`、字节路由的长度/类型/缓存/`nosniff` 头、未知名字与 `..%2F..%2Fpackage.json` 都只是 404、脏值补丁被夹住或原样保留（`dim 5→0.85`、`interval 3→15`、`enabled:'no'` 不动、`current:'../outside.jpeg'` 不动）、正常补丁确实落盘、改回默认），**背景管理器**（补丁里带老的 `darkImage` 键会被忽略、不写进状态；上传成功回 `{ state, backgrounds }` 两个快照、自传项 `custom: true` 且显示名用 `label`、随包那几张不算 custom、字节能从同一条路由读回、条目落盘；上传同样受 rev 闸门管、非 data URL 400 `bad-image`、类型不认识 400 `bad-type`；**随包那张删不掉**（404 `not-found`）；把自传那张设成起点与深色后再删，条目／清单／`current`／`darkImage` 一起收拾干净、文件也真的从磁盘删掉），以及**版本号**（`/cyrene/state` 快照里的 `version` 与安装目录 `package.json` 的 `version` 一致且非空），以及**长期记忆**（默认是空清单、加一条时正文折叠空白/标签按逗号顿号切开/
 ev 自增、记忆写在自己的文件里且不含 persona、缺 
@@ -647,17 +659,35 @@ ev → 409、空正文 → 400、关掉只是不再注入而不删数据、再�
 
 `host.memory.tools.spec.mjs` 22 项：`cyrene_memory_pin` 把成色抬到 0.7、取消回 0.69 且 reload 后不被自动钉住复活、不存在的 id、`POST /cyrene/memory { action:'pin' }` 与 rev 闸门、`cyrene_memory_stats` 的 counts / ledger / 健康一行 / `output.render`。
 
+`host.memory.graph.spec.mjs` 28 项：L2 / 摘要 / 画像三种节点、label 前 24 字、六类边（summary / conflict / tag / layer / ref / semantic）、按无向节点对去重（conflict 赢 tag）、同 tag 只连相邻、语义每节点最多 3 条、300 节点与 1200 边上限、190KB 预算与正文自动收短、空库与脏输入、只有画像没有事件、`GET /cyrene/memory/graph` 的信封 / no-store / `?reload=1`。
+
+`view.graph.spec.mjs` 30 项：星图纯函数（四色 / 大小 / 亮度 / 六类边样式 / 确定性撒点 / 力导向收敛 / 搜索 / 命中）、设置页入口、覆盖层与 canvas 真的作画、状态行节点 / 边数、打开时 GET 与刷新 `?reload=1`、搜索只过滤本地、连线开关、点星弹卡片（正文 / 成色 / 时间 / 标签）、Esc 与 ✕ 关闭、页面隐藏时停止 rAF 并能恢复。
+
 `view.client.memory.spec.mjs` 23 项：设置页（与浮动面板共用编辑器）里两张新卡片、L0/L1/关系字段来自 `GET /cyrene/memory/profile`、layer 徽章、成色条宽度（0.5 → 50%）、`archived` / `aging` 灰显、摘要标记、钉住 / 取消钉住的 POST、`active` / `aging` / `archived` 本地筛选、样式复用现有变量。
 
-## 版权与致谢
+## 许可证
 
-- **代码**：本仓库的代码（宿主半、客户端半、自检脚本、工具脚本）以 **MIT** 许可发布，见 [`LICENSE`](LICENSE)，可以自由使用、修改、再分发。
-- **角色与美术素材**：昔涟（Cyrene）以及《崩坏：星穹铁道》的角色形象、名称与美术素材，版权归**米哈游（miHoYo / HoYoverse）**所有。`meme/`、`Background/` 里的图片，以及界面上出现的角色相关文字，都是本主题的**二次创作 / 同人使用**，不是官方素材发布，也不代表官方立场。
-- **非官方**：这是一个爱好者作品，与米哈游、HoYoverse、DeepSeek 及其关联方**没有隶属、合作或背书关系**。主题**免费、非商业**：不售卖、不含付费内容，素材只用于美化本地界面。
+本项目采用 **GNU Affero General Public License v3.0（AGPL-3.0）**，完整条款见 [`LICENSE`](LICENSE)（官方全文，版权行为 `Copyright (c) 2026 berhbro`）。
+
+- **修改后分发 / 提供服务需同样开源**：如果你修改了本项目并对外分发，或把它作为网络服务提供给他人使用，必须以 **AGPL-3.0（或更严格）** 公开你修改后的完整源码，并保留版权声明与 [`NOTICE`](NOTICE)。AGPL 第 13 条明确覆盖「通过网络提供服务」这一场景。
+- **个人使用不受影响**：自己安装、自己修改、自己用，不需要公开。
+- **第三方素材不因本许可证而改变归属**：角色与美术素材的权利仍归原权利人（见「致谢」）。
+- 旧版本曾以 MIT 发布；从本次切换起，仓库内代码以 AGPL-3.0-only 为准。
+
+> **In English** — This project is licensed under the **GNU Affero General Public License v3.0** (`AGPL-3.0-only`). If you modify it and distribute it, or make it available to others as a network service, you must release your modified source under the same license (AGPL §13). Copyright (c) 2026 berhbro. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
+
+## 致谢
+
+设计思路与算法参考了下面这些项目，感谢作者们的公开分享：
+
+- **星图**：设计思路参考 [dsh-xingxi](https://github.com/Yuuyuko-uu/dsh-xingxi)（作者 Yuuyuko-uu，插件许可 1.1）。**仅参考设计，未复制其代码**；本项目的成图逻辑与 canvas 2D 力导向渲染均为自行实现，其源码与许可不随本项目分发。
+- **记忆 / 关系内核**：部分算法思路参考 [Cyrene-Agent](https://github.com/Playa-Cyrene/Cyrene-Agent)（MIT，Playa）与 [xilian-agi-like-test](https://github.com/chineseflycore/xilian-agi-like-test)（MIT）。
+- **Live2D 模型（`assets/cyrene/`）**：来源为 `dsh-cyrene` / `Cyrene-Agent`，**授权状态待确认**；随包分发仅供个人非商业使用，如权利人提出异议将移除。
+- **角色「昔涟」**：© miHoYo / HoYoverse。本插件为非官方同人作品，与其无关联，也未获得其授权或背书。
+- **角色与美术素材**：`meme/`、`Background/` 里的图片，以及界面上出现的角色相关文字，都是本主题的**二次创作 / 同人使用**，不是官方素材发布，也不代表官方立场。
+- **非官方**：与米哈游、HoYoverse、DeepSeek 及其关联方**没有隶属、合作或背书关系**。主题**免费、非商业**：不售卖、不含付费内容，素材只用于美化本地界面。
 - **侵权请联系删除**：如果权利人认为本仓库中任何素材的使用不妥，请在本仓库的 [Issues](https://github.com/berhbro/dsh-cyrene-theme/issues) 里说明，我会在收到通知后**尽快删除相应素材**，必要时连同整个仓库一起下线。
-- **致谢**：主题、人格与表情包文案的灵感来自《崩坏：星穹铁道》与昔涟；插槽与样式约定来自 DeepSeek Harness 的插件体系。感谢官方把这些做得足够好看，也感谢把它开放到能被改造的程度。
-
-> **In English** — Code: MIT (see `LICENSE`). Cyrene and all *Honkai: Star Rail* character art, names and text are © miHoYo / HoYoverse; everything under `meme/` and `Background/` is non-commercial fan work, not official assets. This is an unofficial fan project with no affiliation, partnership or endorsement from miHoYo, HoYoverse or DeepSeek. Rights holders: open an [issue](https://github.com/berhbro/dsh-cyrene-theme/issues) and the assets — or the whole repository — will be removed promptly.
+- **插件体系**：插槽与样式约定来自 DeepSeek Harness 的插件体系；也感谢《崩坏：星穹铁道》与昔涟。
 
 ## 目录
 
@@ -668,6 +698,7 @@ dsh-cyrene-theme/
   lib/index.js          宿主半（ESM）：系统提示词 section（人格 + 世界书索引 + 记忆 + 表情包）+ /cyrene/state 路由 + 落盘 + 表情包清单/字节路由 + 表情包上传/删除 + /cyrene/hero + 背景清单/字节路由 + 背景上传/删除 + 长期记忆存储 / 路由 / 六个工具 + 账本 / 健康路由 + 压缩反思 + 世界书存储 / 路由 / 检索工具 + 桌宠阶段投影（/cyrene/pet）与 Live2D 素材字节路由（/cyrene/model/*、/cyrene/live2dcubismcore.min.js）
   lib/host/             宿主侧可独立模块（不依赖 DSH 上下文，可单测 / 命令行复用）
   lib/host/cognitive.js 认知记忆纯函数（切词 / 召回打分 / 遗忘曲线 / 冲突评定 / 分层 / 注入预算 / 情绪环）
+  lib/host/graph.js     记忆星图纯函数（节点 / 六类边 / 去重 / 300 节点与 1200 边上限 / 190KB 预算）
   lib/host/ledger.js    记忆账本（sha256 / init / sync / verify；同步只补新 id，老记录绝不覆盖）
   lib/host/relationship.js 关系与情绪（信号推导 / 推进 / 阶段 / 每日摘要 / nextCareCue / 注入文本）
   lib/host/memory-llm.js 云端记忆整理（JSON 容错解析 / provider 解析 / 超时 / 永远回退规则层）
@@ -682,7 +713,8 @@ dsh-cyrene-theme/
   meme/                 表情包素材（11 张，jpeg/png，文件名＝表情名字）
   stickers-custom/      面板里自添加的表情包（运行时数据，已 gitignore；不在仓库里）
   （运行时文件）       /cyrene-theme.json 是设定、/cyrene-memory.json 是长期记忆、/cyrene-worldbook.json 是世界书，都不在仓库里
-  LICENSE               MIT
+  LICENSE               AGPL-3.0 全文（版权行 Copyright (c) 2026 berhbro）
+  NOTICE                第三方来源与授权状态说明（星图 / 记忆内核 / Live2D / 角色）
   screenshots.json      给插件市场看的截图清单（在 package.json 旁边，市场读它；不进 npm 包）
   docs/screenshots/     市场截图 4 张（DarkTheme / LightTheme / PersonalityManager / BackgroundPanel；只在仓库里，不进 npm 包）
   tools/rename-stickers.mjs  按清单把素材文件改名（`--dry` 先看，失败整批回滚）
@@ -697,12 +729,14 @@ dsh-cyrene-theme/
   test/host.memory.pipeline.spec.mjs 记忆管线集成自检（工具 / 路由 / session 事件）
   test/host.memory.ledger.spec.mjs   账本与每日健康自检（纯函数 + 命令行 + 插件集成）
   test/host.memory.compress.spec.mjs 压缩 / 反思自检
+  test/host.memory.graph.spec.mjs   记忆星图自检（节点 / 六类边 / 去重 / 上限 / 空库 / 路由）
   test/host.memory.tools.spec.mjs    pin / stats 工具与 pin 路由自检
   test/host.memory-llm.spec.mjs      云端记忆整理自检（解析 / 目标解析 / 规则降级）
   test/host.memory-profile.spec.mjs  画像提升与覆盖留痕自检
   test/host.live2d.spec.mjs          桌宠宿主半自检（state.pet / 模型路由 / 阶段投影）
   test/view.client.smoke.mjs         客户端半自检（stub DOM/react/fetch）
   test/view.client.memory.spec.mjs   面板两张新卡片自检（画像与关系 / 记忆管理增强）
+  test/view.graph.spec.mjs           记忆星图客户端自检（纯函数 + canvas 力导向 / 交互 / 可见性）
   test/view.contrast.spec.mjs        主题 token 的 WCAG 对比度自检
   test/view.live2d-map.spec.mjs      情绪 → 表情 / 动作映射纯函数自检
   test/view.live2d.spec.mjs          桌宠客户端自检（PIXI 桩 / 情绪表情 / 面板开关）

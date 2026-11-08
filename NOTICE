@@ -1,0 +1,34 @@
+dsh-cyrene-theme · NOTICE
+Copyright (c) 2026 berhbro
+SPDX-License-Identifier: AGPL-3.0-only
+
+本项目以 GNU Affero General Public License v3.0（AGPL-3.0）发布，
+完整条款见同目录的 LICENSE 文件。
+
+一、星图（记忆星图 / 力导向绘制）
+    设计思路参考 dsh-xingxi（作者 Yuuyuko-uu，插件许可 1.1），
+    仅参考其「把记忆组织成星图」的设计与交互思路，
+    未复制其代码；本项目的宿主侧成图与客户端 canvas 渲染均为自行实现。
+    参考项目：https://github.com/Yuuyuko-uu/dsh-xingxi
+    其原始许可与源码不随本项目分发。
+
+二、记忆 / 关系内核
+    部分算法思路参考：
+      · Cyrene-Agent（MIT，Playa）
+        https://github.com/Playa-Cyrene/Cyrene-Agent
+      · xilian-agi-like-test（MIT）
+        https://github.com/chineseflycore/xilian-agi-like-test
+    仅参考算法思路，代码按本项目风格重新实现。
+
+三、Live2D 模型（assets/cyrene/）
+    来源为 dsh-cyrene / Cyrene-Agent，授权状态待确认。
+    随包分发仅供个人非商业使用；如权利人提出异议将移除。
+    模型与「昔涟」角色的相关权利归原权利人所有，本项目不主张任何权利。
+
+四、角色「昔涟」
+    © miHoYo / HoYoverse。
+    本插件为非官方同人作品，与 miHoYo、HoYoverse 及其关联方无任何关联，
+    也未获得其授权或背书。
+
+如权利人认为上述任何内容的使用不妥，请通过项目仓库的 Issues 联系，
+收到通知后将尽快移除相应内容。
