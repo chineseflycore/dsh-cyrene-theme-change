@@ -27,7 +27,7 @@ import {
   sha256,
   syncLedgerFile,
   verifyLedger,
-} from '../lib/ledger.js'
+} from '../lib/host/ledger.js'
 
 const TOOL = fileURLToPath(new URL('../tools/memory-ledger.mjs', import.meta.url))
 

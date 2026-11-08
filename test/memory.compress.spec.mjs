@@ -22,7 +22,7 @@ import {
   firstSentence,
   selectCompressionCandidates,
   unionTags,
-} from '../lib/cognitive.js'
+} from '../lib/host/cognitive.js'
 
 let passed = 0
 const failures = []

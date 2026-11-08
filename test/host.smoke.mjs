@@ -11,7 +11,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const { matchEntries } = await import('../lib/worldbook.js')
+const { matchEntries } = await import('../lib/host/worldbook.js')
 
 const home = await mkdtemp(join(tmpdir(), 'cyrene-host-'))
 process.env.DSH_HOME = home

@@ -12,7 +12,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
-import { buildEntries, packWorldbook, summarizeEntries } from '../lib/worldbook.js';
+import { buildEntries, packWorldbook, summarizeEntries } from '../lib/host/worldbook.js';
 
 const WIKI_URL = 'https://act-api-takumi.mihoyo.com/event/rpgchrysosheirs/index';
 

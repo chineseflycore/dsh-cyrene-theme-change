@@ -8,8 +8,8 @@
  */
 import assert from 'node:assert/strict'
 
-const C = await import('../lib/cognitive.js')
-const R = await import('../lib/relationship.js')
+const C = await import('../lib/host/cognitive.js')
+const R = await import('../lib/host/relationship.js')
 
 let passed = 0
 const failures = []

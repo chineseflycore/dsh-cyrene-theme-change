@@ -22,7 +22,7 @@
     }
   },
   "files": [
-    "lib/*.js",
+    "lib/**/*.js",
     "cordis.patch.yml",
     "stickers.json",
     "Background",

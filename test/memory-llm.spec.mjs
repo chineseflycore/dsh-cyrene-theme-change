@@ -15,7 +15,7 @@ import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { createMemoryLlm, extractJson, normalizeSummaryText } from '../lib/memory-llm.js'
+import { createMemoryLlm, extractJson, normalizeSummaryText } from '../lib/host/memory-llm.js'
 
 const TMP_ROOT = process.env.CYRENE_TEST_TMP
   || (existsSync('/mnt/Storage1_sda1/dsh/tmp') ? '/mnt/Storage1_sda1/dsh/tmp' : tmpdir())

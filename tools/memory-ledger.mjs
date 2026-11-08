@@ -26,7 +26,7 @@ import {
   readLedgerFile,
   syncLedgerFile,
   verifyLedger,
-} from '../lib/ledger.js'
+} from '../lib/host/ledger.js'
 
 const USAGE = [
   '用法：node tools/memory-ledger.mjs <--init|--sync|--verify>',

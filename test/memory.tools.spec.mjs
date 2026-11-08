@@ -14,7 +14,7 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { PIN_WEIGHT, decayWeight } from '../lib/cognitive.js'
+import { PIN_WEIGHT, decayWeight } from '../lib/host/cognitive.js'
 
 let passed = 0
 const failures = []
