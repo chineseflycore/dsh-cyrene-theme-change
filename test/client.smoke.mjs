@@ -299,8 +299,8 @@ boot.exports.apply(box.ctx)
 await tick()
 
 ok(
-  '注册了 6 个 effect（样式 / 作用域 / 释放 loader 误标的样式 / 焦点同步 / 背景层 / 活页面取证）',
-  box.effects.length === 6 && box.effects[0].label.endsWith('stylesheet') && box.effects[3].label.endsWith('resync on focus') && box.effects[4].label.endsWith('background layer') && box.effects[5].label.endsWith('dom report'),
+  '注册了 7 个 effect（样式 / 作用域 / 释放 loader 误标的样式 / 焦点同步 / 背景层 / 桌宠 / 活页面取证）',
+  box.effects.length === 7 && box.effects[0].label.endsWith('stylesheet') && box.effects[3].label.endsWith('resync on focus') && box.effects[4].label.endsWith('background layer') && box.effects[5].label.endsWith('live2d pet') && box.effects[6].label.endsWith('dom report'),
   box.effects.map((e) => e.label),
 )
 const style = globalThis.document.head.children[0]

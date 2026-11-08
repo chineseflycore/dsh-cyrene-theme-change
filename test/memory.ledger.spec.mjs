@@ -173,6 +173,7 @@ delete process.env.MEM_LEDGER
 process.env.CYRENE_CUSTOM_STICKER_DIR = join(pluginHome, 'stickers-custom')
 process.env.CYRENE_CUSTOM_BACKGROUND_DIR = join(pluginHome, 'backgrounds-custom')
 process.env.CYRENE_NO_REVEAL = '1'
+delete process.env.CYRENE_INJECT_MAX_CHARS
 
 const mod = await import(new URL('../lib/index.js', import.meta.url).href)
 
@@ -270,10 +271,10 @@ async function route(method, path, body) {
 const health0 = await route('GET', '/cyrene/memory/health')
 const h0 = health0.value.value
 ok('空账本 + 有记忆：健康行 ledger=ABSENT',
-  health0.status === 200 && h0.ledger === 'ABSENT' && h0.total === 2 && h0.pinned === 1 && h0.injectCap === 1200 && h0.pending === 0,
+  health0.status === 200 && h0.ledger === 'ABSENT' && h0.total === 2 && h0.pinned === 1 && h0.injectCap === 2000 && h0.pending === 0,
   h0)
 ok('健康一行格式与实施单 §5.3 对齐',
-  /^\[memory\] \d{4}-\d{2}-\d{2} total=2 pinned=1 active=\d+ aging=\d+ archived=\d+ inject_cap=1200 ledger=ABSENT pending=0$/.test(h0.line),
+  /^\[memory\] \d{4}-\d{2}-\d{2} total=2 pinned=1 active=\d+ aging=\d+ archived=\d+ inject_cap=2000 ledger=ABSENT pending=0$/.test(h0.line),
   h0.line)
 ok('健康行同时给出结构化字段（date/path/ledgerPath）',
   /^\d{4}-\d{2}-\d{2}$/.test(h0.date) && h0.path.endsWith('cyrene-memory.json') &&

@@ -42,6 +42,7 @@ delete process.env.MEM_LEDGER
 process.env.CYRENE_CUSTOM_STICKER_DIR = join(home, 'stickers-custom')
 process.env.CYRENE_CUSTOM_BACKGROUND_DIR = join(home, 'backgrounds-custom')
 process.env.CYRENE_NO_REVEAL = '1'
+delete process.env.CYRENE_INJECT_MAX_CHARS
 
 const mod = await import(new URL('../lib/index.js', import.meta.url).href)
 
@@ -157,7 +158,7 @@ const started = Date.now()
 while (box.routes.length === 0 && Date.now() - started < 2000) {
   await new Promise((resolve) => setTimeout(resolve, 10))
 }
-await new Promise((resolve) => setTimeout(resolve, 60))
+await new Promise((resolve) => setTimeout(resolve, 300))
 
 async function route(method, path, body) {
   const res = makeRes()
@@ -242,7 +243,7 @@ const statsTool = box.tools.get('cyrene_memory_stats')
 const stats = await statsTool.execute({})
 ok('stats：健康一行原样给出（text 与 line 相同）',
   typeof stats.text === 'string' && stats.text === stats.line &&
-    /^\[memory\] \d{4}-\d{2}-\d{2} total=\d+ pinned=\d+ active=\d+ aging=\d+ archived=\d+ inject_cap=1200 ledger=(OK|BROKEN|ABSENT) pending=0$/.test(stats.text),
+    /^\[memory\] \d{4}-\d{2}-\d{2} total=\d+ pinned=\d+ active=\d+ aging=\d+ archived=\d+ inject_cap=2000 ledger=(OK|BROKEN|ABSENT) pending=0$/.test(stats.text),
   stats.text)
 ok('stats：counts 与库对得上',
   stats.counts.total === stats.total && stats.counts.pinned === stats.pinned &&

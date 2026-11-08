@@ -254,6 +254,38 @@ await test('注入：预算优先保画像，L1/L2 先让位', () => {
   assert.ok(text.includes('称呼：P 宝'), '画像必须留下')
 })
 
+await test('注入预算：默认 2000，环境变量可覆盖并夹在 400–4000', () => {
+  assert.equal(C.INJECT_MAX_CHARS, 2000)
+  assert.equal(C.INJECT_BUDGET_ENV, 'CYRENE_INJECT_MAX_CHARS')
+  // 没设 / 空串 / 非数字：忽略，回落默认值。
+  assert.equal(C.resolveInjectMaxChars({}), 2000)
+  assert.equal(C.resolveInjectMaxChars({ CYRENE_INJECT_MAX_CHARS: '' }), 2000)
+  assert.equal(C.resolveInjectMaxChars({ CYRENE_INJECT_MAX_CHARS: '  ' }), 2000)
+  assert.equal(C.resolveInjectMaxChars({ CYRENE_INJECT_MAX_CHARS: '很多' }), 2000)
+  // 正常值向下取整，越界值夹回区间。
+  assert.equal(C.resolveInjectMaxChars({ CYRENE_INJECT_MAX_CHARS: '1500' }), 1500)
+  assert.equal(C.resolveInjectMaxChars({ CYRENE_INJECT_MAX_CHARS: '1500.9' }), 1500)
+  assert.equal(C.resolveInjectMaxChars({ CYRENE_INJECT_MAX_CHARS: '100' }), 400)
+  assert.equal(C.resolveInjectMaxChars({ CYRENE_INJECT_MAX_CHARS: '99999' }), 4000)
+})
+
+await test('注入预算：2000 比 1200 能装下更多 L2 条目', () => {
+  // 每条约 50–60 字，足够多，确保两个预算都会截断而不是「全装下」。
+  const recalled = Array.from({ length: 48 }, (_, index) => ({
+    text: `编号${String(index).padStart(2, '0')} ` + '这是一条用于测试预算边界的记忆片段。',
+    created: new Date(NOW).toISOString(),
+  }))
+  const countLines = (text) => (text.match(/\n- /g) ?? []).length
+  const small = C.buildInjection({ l0: {}, l1: {}, recalled }, 1200)
+  const large = C.buildInjection({ l0: {}, l1: {}, recalled }, 2000)
+  assert.ok(countLines(small) > 0, '1200 预算至少也要能装下几条')
+  assert.ok(countLines(large) > countLines(small), `1200=${countLines(small)} 2000=${countLines(large)}`)
+  // 两条路径都必须严守预算，且尾部护栏整段保留。
+  assert.ok(small.length <= 1200, `1200 len=${small.length}`)
+  assert.ok(large.length <= 2000, `2000 len=${large.length}`)
+  assert.ok(small.includes('不要因此改变你的性格') && large.includes('不要因此改变你的性格'))
+})
+
 // ── 关系与情绪 ──────────────────────────────────────────────────
 await test('情绪识别：疲劳/焦虑/低落/开心/边界', () => {
   assert.equal(R.detectUserMood('今天好累啊'), '疲惫')

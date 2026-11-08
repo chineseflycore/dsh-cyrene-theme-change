@@ -22,8 +22,9 @@
 | 表情包 | 素材放在包内 `meme/` 下（文件名就是表情名字），`stickers.json` 是清单（id / 名称 / 什么时候用 / 文件）。宿主半把清单折算成一段附在人格之后的「【表情包】」说明——**每张图的绝对路径整行写好**，模型直接照抄（路径里带括号、空格或非 ASCII 时，自己拼很容易抄错）——并开两条只读路由：`GET /cyrene/stickers`（清单，支持 `?reload=1`）与 `GET /cyrene/sticker/<id>`（图片字节，带 `ETag`/304）。设置页里能看到缩略图与「允许发表情包」开关；关掉后这段说明就从系统提示词里消失。 |
 | 表情包管理 | 面板里只有一行**入口**（「✦ 表情包管理　N 张」+「打开管理器」），点开是一整页**管理器**（挂在 `body` 上的覆盖层，Escape 或右上「关闭」退出）：里面**加图**（选文件 → 转成 data URL → `POST /cyrene/stickers`）、**删图**（只删自己加的，`POST /cyrene/stickers/remove`）、**调大小**（48–240px 滑杆，落进 `state.stickerSize`）。页面本身封顶 + 内层滚动，素材不会撑出管理器范围。自添加的图落在 `stickers-custom/`（gitignore，属运行时数据），条目存在状态文件的 `customStickers` 里，与包内清单合并成同一份「【表情包】」说明——**加完立刻能贴**，不用重载插件行。 |
 | 背景图 | 两处素材来源：随包的 `Background/`（自己丢图进去）和面板里上传的 `backgrounds-custom/`。宿主半扫描两边（`GET /cyrene/backgrounds`，支持 `?reload=1`）、按文件名把字节发出去（`GET /cyrene/background/<文件名>`，与表情包同一套响应头），并开 `POST /cyrene/backgrounds`（上传）、`POST /cyrene/backgrounds/remove`（只删自传的）。客户端半在 `body` 上挂一层 `.cyre-bg`（`position:fixed;inset:0;z-index:-1;pointer-events:none`）：两层图交叉淡入 + 一层色纱，有图时铺满视口；**整列对话区不刷白**，照片直接透上来，只把用户气泡的底色调厚、再给正文一圈淡光晕。控制板里只留一行**入口**（「✦ 背景图管理　N 张」+「打开管理器」）；管理器是一整页覆盖层：顶部的**外观两档「浅色 / 深色」**（调宿主自己的主题服务，整个应用跟着换）、「背景图 / 简约（无图）」二选一、上传、点缩略图选起点、开自动轮换（15–3600 秒）、拖浓度（0.2–0.85）、删掉自传的图。详见「背景图」。 |
-| 认知记忆 / 关系 | **三层记忆**（L0 画像 / L1 近况 / L2 事件）+ **成色与衰减**：身份信息只在用户明确说过时写、永不衰减；近况新覆盖旧；事件有 0..1 成色，按日跌（每天≤0.03，地板 0.05），`≥0.7` 钉住不跌，被召回一次 `+0.02`（封顶 0.68）。检索是 **2-gram 语义相似度**而不是子串，打分 `0.75·相似度 + 0.15·成色 + 0.10·新鲜度`；高度相似或互为子串的条目**合并**而不是堆行。另有一条**关系管线**监听 `session/event`，每轮识别情绪（六维环、每轮衰减 0.92）、推进亲密度/信任/熟识度、算出「下一轮该关心什么」。四层注入（画像 / 近况 / 召回 / 关系）都有 1200 字硬预算与「不改性格」护栏，L0 最后让位。六个工具（`add` / `search` / `forget` / `profile` / `pin` / `stats`）+ 九条路由，旧版 `cyrene-memory.json` **原地迁移**；再加**文本账本**（sha256 对账，`--init/--sync/--verify`）、**每日健康一行**、**纯规则压缩反思**（active 超 120 条时把 20 条并成一条摘要），面板里多了「画像与关系」「记忆管理增强」两张卡。详见「长期记忆」「关系与情绪」「压缩与反思」「账本与每日健康」「面板里的两张卡片」。 |
+| 认知记忆 / 关系 | **三层记忆**（L0 画像 / L1 近况 / L2 事件）+ **成色与衰减**：身份信息只在用户明确说过时写、永不衰减；近况新覆盖旧；事件有 0..1 成色，按日跌（每天≤0.03，地板 0.05），`≥0.7` 钉住不跌，被召回一次 `+0.02`（封顶 0.68）。检索是 **2-gram 语义相似度**而不是子串，打分 `0.75·相似度 + 0.15·成色 + 0.10·新鲜度`；高度相似或互为子串的条目**合并**而不是堆行。另有一条**关系管线**监听 `session/event`，每轮识别情绪（六维环、每轮衰减 0.92）、推进亲密度/信任/熟识度、算出「下一轮该关心什么」。四层注入（画像 / 近况 / 召回 / 关系）都有 2000 字硬预算（`CYRENE_INJECT_MAX_CHARS` 可在 400–4000 间覆盖）与「不改性格」护栏，L0 最后让位。六个工具（`add` / `search` / `forget` / `profile` / `pin` / `stats`）+ 九条路由，旧版 `cyrene-memory.json` **原地迁移**；再加**文本账本**（sha256 对账，`--init/--sync/--verify`）、**每日健康一行**、**纯规则压缩反思**（active 超 120 条时把 20 条并成一条摘要），面板里多了「画像与关系」「记忆管理增强」两张卡。详见「长期记忆」「关系与情绪」「压缩与反思」「账本与每日健康」「面板里的两张卡片」。 |
 | 世界书 | 世界设定库（翁法罗斯的角色档案 / 故事 / 关系 / 解析）单独存在 **`$DSH_HOME/cyrene-worldbook.json`**，随包的 `tools/build-worldbook.mjs` 能从官方 wiki 接口一键抓取并转换（默认写到同一个位置）。宿主半只往系统提示词里注入**一行索引**（700 字内：库里有哪几位角色、该用哪个工具查），正文由 `cyrene_worldbook_search` 按关键词取回；面板里只有「多大 / 什么时候抓的 / 文件在哪」三个动作：抓取 / 更新、打开文件位置、清空——**抓到的条目不铺在管理器里**。 |
+| 桌宠（Live2D） | 真·昔涟模型（`assets/cyrene/`，随包 13MB）渲染在右下角 canvas：呼吸 / 眨眼物理、idle 动作轮播、点击随机表情。**默认关闭**（dsh-cyrene 的桌宠可能已经在同一角落），面板里的「桌宠」开关走 `/cyrene/state` 的 rev 机制，关掉只销毁 canvas 与 WebGL 上下文。情绪来自 `GET /cyrene/relationship` 的 `dominant.dimension`，由纯函数 `pickEmotionPresentation`（`lib/live2d-map.js`）映射成表情 / 动作，只在情绪变化时播一次；阶段动作 `thinking / tool / done / failed` 优先级更高。模型与 Cubism Core 走本包 `GET /cyrene/model/*`、`/cyrene/live2dcubismcore.min.js`，PIXI 7 与 pixi-live2d-display 走 CDN。详见「桌宠与情绪联动」。 |
 | 持久化 | 宿主半自带 fenced 路由 `/cyrene/state`（GET 读 / POST 写），落盘到 `$DSH_HOME/cyrene-theme.json`（默认 `~/.dsh/cyrene-theme.json`）。写入走**乐观并发**：写请求必须带上 GET 拿到的 `rev`，缺 `rev`（旧版客户端半 / 手搓脚本）→ 400 `client-outdated`，`rev` 过期 → 409 `stale` —— 没刷新的旧页面不可能再把别处的改动盖回去。 |
 | 对话界面 | **新会话欢迎页**：客户端半占用 `conversation.hero.brand.mark` 这个单占位槽（官方 brand 包不占它，默认渲染才是那个动态鱼；DSH Desktop 的桌面模块在 p0 占着同一个槽，所以本包用 `priority:-1` 盖住），改成昔涟的整张贴纸（带 alpha 的 Q 版立绘，不画边框底盘）+ 一句粉白渐变艺术字欢迎语，整行是纯装饰（点不响、选不中、拖不动）；贴纸字节走宿主半的 `GET /cyrene/hero`，图片路径来自 `state.hero.image`。**输入框占位提示**：原生那句写在 `[data-composer-placeholder]` 的文本节点里、没有 i18n 覆盖的口子，所以用纯 CSS（把原字染透明 + 自己的 `::after` 写一句「有问题？有任务？来找昔涟♪」）替换，不动 DOM、不碰宿主词典。**悬浮毛玻璃**：输入框卡片的 `backdrop-filter` 画在 `::before` 上而不是卡片本身，否则会破坏发送键那个未开 portal 的 fixed Tooltip 的定位、鼠标停上去时界面闪烁（详见「已知坑」）。详见「对话界面微调」。 |
 
@@ -345,7 +346,8 @@ body[data-dsh-cyrene] [data-composer-input][data-placeholder^="Describe what you
 要记住新的事：调用 cyrene_memory_add；要翻旧事：调用 cyrene_memory_search。
 ```
 
-- 预算 **1200 字**（不是原来的 2600）：注入越长越容易把语气带偏，这条是从实施单的实测结论来的。超预算时**先砍 L2，再砍 L1，L0 最后让位**。
+- 预算 **2000 字**：实施单原本给的是 1200，实测在记忆攒到几十条之后太紧——画像和近况占完，留给 L2 的只剩几条，容易出现「她明明记得却不提」。放宽到 2000 后一轮能多带几条事件，代价是每轮多占一点 token。超预算时仍然是**先砍 L2，再砍 L1，L0 最后让位**。
+- 预算可以用环境变量 `CYRENE_INJECT_MAX_CHARS` 覆盖（无效值忽略，夹在 400–4000）；改完重启宿主进程生效。
 - 「不要因此改变你的性格」这句护栏是**硬留**的：预算再紧也不会被挤掉。
 - 关掉「启用长期记忆」后记忆与关系两段都不注册——**数据一条不删**，重新打开立刻回来。
 - 宿主没有 `tools` 服务时四个工具整块安静跳过：注入与面板照常，只是模型不能自己写。
@@ -401,7 +403,7 @@ node tools/memory-ledger.mjs --verify   # 备份前对账；对不上退出码 1
 **每日健康一行**：`GET /cyrene/memory/health` 同时回一行字和结构化字段。
 
 ```
-[memory] 2026-11-07 total=51 pinned=20 active=28 aging=2 archived=1 inject_cap=1200 ledger=OK pending=0
+[memory] 2026-11-07 total=51 pinned=20 active=28 aging=2 archived=1 inject_cap=2000 ledger=OK pending=0
 ```
 
 `ledger` 三态：`OK`（对得上）/ `BROKEN`（对不上或账本读坏了）/ `ABSENT`（还没建账本）。`pending` 恒为 `0`——这套记忆是同步写盘、没有队列消费端，字段留着是为了和实施单的巡检脚本对齐。`cyrene_memory_stats` 工具返回的就是同一行加 `counts` 与账本明细。
@@ -427,7 +429,7 @@ node tools/memory-ledger.mjs --verify   # 备份前对账；对不上退出码 1
 
 | 实施单章节 | 本仓库实现 | 落地方式 |
 | --- | --- | --- |
-| **§5.1 人格保护** | `lib/cognitive.js` 的 `buildInjection`（护栏话术 + 1200 字预算、超预算时 L0 最后让位）；`lib/index.js` 的 `memoryText` / `remountMemory`（记忆走独立的 `cyrene:memory` section，绝不改 `cyrene:persona`） | 记忆只追加在「知道什么」这一段，人格正文只由人格 section 决定；关掉记忆开关时记忆与关系两段一起卸，数据一条不删。 |
+| **§5.1 人格保护** | `lib/cognitive.js` 的 `buildInjection`（护栏话术 + 2000 字预算、超预算时 L0 最后让位）；`lib/index.js` 的 `memoryText` / `remountMemory`（记忆走独立的 `cyrene:memory` section，绝不改 `cyrene:persona`） | 记忆只追加在「知道什么」这一段，人格正文只由人格 section 决定；关掉记忆开关时记忆与关系两段一起卸，数据一条不删。 |
 | **§5.2 文本账本** | `lib/ledger.js`（`sha256` / `init` / `sync` / `verify`）、`tools/memory-ledger.mjs`、`GET /cyrene/memory/ledger`；记忆写入后自动 `sync` | 账本 `{ id: { sha256, len } }`；`sync` **只补新 id、老记录绝不覆盖**；`verify` 失败退出码 1；删除与合并会如实报 `missing` / `mismatched`，不为了变绿而抹证据。 |
 | **§5.3 每日健康一行** | `GET /cyrene/memory/health`（`line` + 结构化字段）、`cyrene_memory_stats` 工具 | 行格式与实施单一致（`total / pinned / active / aging / archived / inject_cap / ledger / pending`）；`pending` 恒 0，字段保留给巡检脚本。 |
 | **§9.1 两路检索与打分公式** | `lib/cognitive.js` 的 `tokenize` / `similarity` / `scoreRecall`；`lib/index.js` 的 `searchMemories` | 本机零依赖、没有向量后端，所以「两路」里的关键词路用**中文 2-gram**（英文/数字按词）；公式原样落地：`0.75·sim + 0.15·weight + 0.10·freshness`，`freshness = 1/(1+age_days/7)`；情绪与钉住只是温和加成，不改变主项次序。 |
@@ -475,6 +477,61 @@ node tools/memory-ledger.mjs --verify   # 备份前对账；对不上退出码 1
 ### 手动干预
 
 `GET /cyrene/relationship` 读；`POST` 支持 `{ action: "nudge", direction: "up"|"down" }`（±5）与 `{ action: "reset" }`。
+
+## 桌宠与情绪联动
+
+模型素材来自 `dsh-cyrene` 包（MIT，模型作者授权），整目录拷进本包 `assets/cyrene/`，相对路径保持不变：
+
+```
+assets/cyrene/
+├── live2dcubismcore.min.js
+├── cyrene-avatar.png
+└── model/
+    ├── Cyrene.model3.json
+    ├── model.moc3 / model.physics3.json
+    ├── texture_0.png / texture_low.png / texture_high.png
+    ├── motions/      动作#6、Tick3、秋千#1 …
+    └── expressions/  表情回正、墨镜、问号、星星眼、圈圈眼、开心眼 …
+```
+
+### 开关与默认值
+
+面板第一行多了「桌宠」开关，和「允许发表情包」并排；开关下面是一行**只读**的「当前情绪」。开关存在 `state.pet` 里（`/cyrene/state` 的 rev 机制照旧），**默认关闭**——dsh-cyrene 自己的桌宠可能已经在右下角，两边默认同时弹出来会叠在一起；要用本项目的桌宠就手动打开。关掉时只销毁 canvas 与 PIXI 的 WebGL 上下文，不影响记忆、关系与主题。
+
+宿主半新增两条读路由：
+
+- `GET /cyrene/model/<相对路径>`、`GET /cyrene/live2dcubismcore.min.js`：只服务 `assets/cyrene/` 下的文件，带 ETag/304 与类型白名单（`.json` / `.js` / `.png` / `.moc3`），路径 `..` 一律拒绝。
+- `GET /cyrene/pet`：`{ phase, at, enabled, dominant }`，其中 `phase` 是 `thinking / tool / done / failed / idle`。阶段由 `session/event` 投影：用户消息 / 思考中 → `thinking`，工具调用 → `tool`，工具失败或 `turn/end` 报错 → `failed`，回复完成或 `turn/end` completed → `done`（4 秒后回 idle），`thinking / tool` 超过 120 秒也回 idle。
+
+客户端每 **5 秒**轮询 `/cyrene/relationship`（情绪）与 `/cyrene/pet`（阶段）；`document.visibilityState === "hidden"` 时两个定时器都清掉，页面重新可见再续上。
+
+### 情绪 → 表情 / 动作
+
+`lib/live2d-map.js` 的纯函数 `pickEmotionPresentation(dimension)` 负责映射，客户端只负责照播。表格按 `Cyrene.model3.json` 里**真实存在**的名字给：
+
+| `dominant.dimension` | 情绪 | 表情 | 动作（group / index） | 说明 |
+| --- | --- | --- | --- | --- |
+| `joy` | 开心 | `开心眼` | `Tick3` / 2 | 微笑待机 |
+| `affection` | 亲近 | `星星眼` | `动作#6` / 2 | 我可爱吧~（撒娇） |
+| `sadness` | 低落 | `圈圈眼` | `动作#6` / 0 | 动作回正 |
+| `anxiety` | 焦虑 | `问号` | `动作#6` / 1 | Wink~ |
+| `fatigue` | 疲惫 | `圈圈眼` | `Tick3` / 3 | 荡秋千（待机） |
+| `anger` | 恼火 | `墨镜` | `动作#6` / 0 | 动作回正 |
+| `null` | 平静 | `表情回正` | —（交给 idle 池） | idle 轮播 `Tick3` 0–3 |
+
+与实施单建议的差异：`表情#2 / 表情2#3 / 表情3#4` 这三组在 `model3.json` 里其实只是**换表情的伪动作**（条目没有 `File`），当 motion 播不会产生动画；所以「亲近 / 焦虑 / 恼火」改用了真会动的 `动作#6`，语义对得上、也不会静默失败。
+
+### 优先级与播放时机
+
+1. **阶段动作**（thinking / tool / done / failed）最高：阶段一变就用 FORCE(3) 打断当前动作，保证「思考中 / 正在操作 / 完成」看得见。
+2. **情绪表情**第二：只在 `dominant.dimension` **变化**时换一次表情；同一情绪持续时每轮都播会打断思考动作，所以不重播。
+3. **idle** 最低：10–15 秒随机播一段 `Tick3`，只在阶段是 `idle` 时播。
+
+动作只在「平静 → 强烈情绪」（上一轮是 `null`、这一轮有情绪、强度 ≥ 0.4）时抢一次；情绪之间互切、以及回到平静，都只换表情不动动作。点击 canvas 会随机换一个表情，4 秒后回正到当前情绪。
+
+### 和 dsh-cyrene 共存
+
+本项目的类名统一是 `cyre-pet-*`（dsh-cyrene 是 `cyrene-pet-*`），`document.querySelector` 与样式都不会串；模型 URL 故意和 dsh-cyrene 用同一组相对路径，两个插件同时装时谁先接住都是同一份模型。两个桌宠可以分别关：本项目的开关在面板里，dsh-cyrene 的开关在它自己的配置卡里。
 
 ## 世界书
 
@@ -579,7 +636,7 @@ node test/memory.tools.spec.mjs
 node test/client.memory.spec.mjs
 ```
 
-一次 `npm test` 共 **534 项**（152 + 178 + 34 + 36 + 24 + 36 + 29 + 22 + 23），全部跑在 `mkdtemp` 临时目录里（`TMPDIR` 指到数据盘），不碰真实的 `~/.dsh`。
+一次 `npm test` 共 **573 项**（152 + 178 + 34 + 38 + 24 + 36 + 29 + 22 + 23 + 6 + 18 + 13），全部跑在 `mkdtemp` 临时目录里（`TMPDIR` 指到数据盘），不碰真实的 `~/.dsh`。
 
 `host.smoke.mjs` 152 项断言，全部跑在临时目录里（脚本自己把 `DSH_HOME` 指过去，不碰真实的 `~/.dsh`）：section 名与 order 回退、默认底稿、`/cyrene/state` 的信封与响应头、落盘与跨"重启"读回、重挂 section 的 disposer 语义、`enabled=false` 与空白 persona、404、超过 256KB 的请求体，**rev 乐观并发**（缺 rev 400、过期 rev 409 且不改状态、成功写入 rev+1、重启后旧 rev 依然被拒、`lastWrite` 诊断记录被拒的尝试），**取证旁路**（`POST /cyrene/report` 存内存、`GET` 读回、超 128KB 400 拒收且不覆盖上一份、全程不碰 `rev`/状态/磁盘），**表情包**（清单解析出 11 项且都能取到字节、`Content-Type` 与长度对得上、缓存与 `nosniff` 头、未知 id 404、`stickers:false` 之后系统提示词里不再有「【表情包】」并落盘、再打开回来），以及**欢迎页形象**（`/cyrene/state` 里的 `hero` 四项、`GET /cyrene/hero` 回真图字节、缓存/nosniff/`ETag`、带对 `ETag` 回 304、改欢迎语立即生效且落盘、`../` 越界与不存在的文件都只是 `ready:false` 而不是 500、改回默认后重新就绪），以及**表情包管理**（新装的状态文件带 `stickerSize: 96` 与空 `customStickers`；上传成功回 `{state, stickers}` 两个快照、清单里那一项 `custom: true` 且 `label`/`when` 原样保留、新图能从 `/cyrene/sticker/<id>` 读回同样长度的字节、条目落盘、人格 section 立刻含新名字与时机；上传同样受 rev 闸门管、非 data URL 400 `bad-image`、类型不认识 400 `bad-type`、解码后超 8MB 400 `too-large` 且磁盘不留东西；`stickerSize` 9999→320 / 10→48 / 128.4→128 并落盘；删除后清单为空、文件也没了、人格附录不再提它；删不存在的 id（含 `../../etc/passwd` 这种写法）404 `not-found`），以及**背景图**（`/cyrene/state` 里的 `background` 五项默认值、清单回 `{ error, folder: 'Background', items }` 且每项 `url` 正好是 `/cyrene/background/<encodeURIComponent(id)>`、字节路由的长度/类型/缓存/`nosniff` 头、未知名字与 `..%2F..%2Fpackage.json` 都只是 404、脏值补丁被夹住或原样保留（`dim 5→0.85`、`interval 3→15`、`enabled:'no'` 不动、`current:'../outside.jpeg'` 不动）、正常补丁确实落盘、改回默认），**背景管理器**（补丁里带老的 `darkImage` 键会被忽略、不写进状态；上传成功回 `{ state, backgrounds }` 两个快照、自传项 `custom: true` 且显示名用 `label`、随包那几张不算 custom、字节能从同一条路由读回、条目落盘；上传同样受 rev 闸门管、非 data URL 400 `bad-image`、类型不认识 400 `bad-type`；**随包那张删不掉**（404 `not-found`）；把自传那张设成起点与深色后再删，条目／清单／`current`／`darkImage` 一起收拾干净、文件也真的从磁盘删掉），以及**版本号**（`/cyrene/state` 快照里的 `version` 与安装目录 `package.json` 的 `version` 一致且非空），以及**长期记忆**（默认是空清单、加一条时正文折叠空白/标签按逗号顿号切开/
 ev 自增、记忆写在自己的文件里且不含 persona、缺 
@@ -614,10 +671,12 @@ ev → 409、空正文 → 400、关掉只是不再注入而不删数据、再�
 dsh-cyrene-theme/
   package.json          dsh.bundle.patch + dsh.client（platform: web）
   cordis.patch.yml      插件树插入声明
-  lib/index.js          宿主半（ESM）：系统提示词 section（人格 + 世界书索引 + 记忆 + 表情包）+ /cyrene/state 路由 + 落盘 + 表情包清单/字节路由 + 表情包上传/删除 + /cyrene/hero + 背景清单/字节路由 + 背景上传/删除 + 长期记忆存储 / 路由 / 六个工具 + 账本 / 健康路由 + 压缩反思 + 世界书存储 / 路由 / 检索工具
+  lib/index.js          宿主半（ESM）：系统提示词 section（人格 + 世界书索引 + 记忆 + 表情包）+ /cyrene/state 路由 + 落盘 + 表情包清单/字节路由 + 表情包上传/删除 + /cyrene/hero + 背景清单/字节路由 + 背景上传/删除 + 长期记忆存储 / 路由 / 六个工具 + 账本 / 健康路由 + 压缩反思 + 世界书存储 / 路由 / 检索工具 + 桌宠阶段投影（/cyrene/pet）与 Live2D 素材字节路由（/cyrene/model/*、/cyrene/live2dcubismcore.min.js）
   lib/ledger.js         记忆账本（sha256 / init / sync / verify；同步只补新 id，老记录绝不覆盖）
-  lib/client.js         客户端半（手写 CJS bundle，无需构建）：样式表 + body 作用域 + 三个槽位 + 界面微调 + 整页背景层与对话内容的可读处理 + 设置面板（含「画像与关系」「记忆管理增强」两张卡）+ 独立的表情包管理器页 / 背景管理器页 / 长期记忆页 / 世界书页
+  lib/live2d-map.js     情绪 → Live2D 表情 / 动作的纯函数映射（pickEmotionPresentation / shouldPlayEmotionMotion）
+  lib/client.js         客户端半（手写 CJS bundle，无需构建）：样式表 + body 作用域 + 三个槽位 + 界面微调 + 整页背景层与对话内容的可读处理 + 设置面板（含「画像与关系」「记忆管理增强」两张卡）+ 独立的表情包管理器页 / 背景管理器页 / 长期记忆页 / 世界书页 + Live2D 桌宠（默认关闭）与情绪 / 阶段联动
   docs/memory-system-spec.md  记忆系统实施单原文（顶部一行来源说明；与 README「规格与来源」逐条对应）
+  assets/cyrene/        Live2D 模型与 Cubism Core（13MB，从 dsh-cyrene 整目录拷入；/cyrene/model/* 只服务这里）
   Background/           整页背景图素材（自带 the-longest-night.jpeg 浅色 / night-reading.jpeg 深蓝夜景；宿主启动时扫一次，页面每次带 reload=1 强制重扫）
   backgrounds-custom/   面板里上传的背景图（运行时数据，已 gitignore；不在仓库里）
   stickers.json         表情包清单（id / 名称 / 时机 / 文件），换图只改这里
@@ -641,6 +700,9 @@ dsh-cyrene-theme/
   test/memory.pipeline.spec.mjs 记忆管线集成自检（工具 / 路由 / session 事件）
   test/memory.ledger.spec.mjs  账本与每日健康自检（纯函数 + 命令行 + 插件集成）
   test/memory.compress.spec.mjs 压缩 / 反思自检
+  test/live2d-map.spec.mjs     情绪 → 表情 / 动作映射纯函数自检
+  test/live2d.host.spec.mjs    桌宠宿主半自检（state.pet / 模型路由 / 阶段投影）
+  test/live2d.client.spec.mjs  桌宠客户端自检（PIXI 桩 / 情绪表情 / 面板开关）
   test/memory.tools.spec.mjs   pin / stats 工具与 pin 路由自检
   test/client.memory.spec.mjs  面板两张新卡片自检（画像与关系 / 记忆管理增强）
 ```
