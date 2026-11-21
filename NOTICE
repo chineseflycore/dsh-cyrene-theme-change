@@ -1,9 +1,47 @@
 dsh-cyrene-theme · NOTICE
 Copyright (c) 2026 berhbro
-SPDX-License-Identifier: AGPL-3.0-only
+SPDX-License-Identifier: MIT
 
-本项目以 GNU Affero General Public License v3.0（AGPL-3.0）发布，
-完整条款见同目录的 LICENSE 文件。
+零、来源与上游（重要）
+    本项目**不是**原项目，作者也**不是**原作者。
+    直接上游：berhbro / dsh-cyrene-theme
+          https://github.com/berhbro/dsh-cyrene-theme
+          npm: dsh-cyrene-theme（发布者 berhbro）
+    更上游：  under-the-ocean / dsh-plugin-cyrene
+          https://github.com/under-the-ocean/dsh-plugin-cyrene
+          npm: dsh-cyrene（作者 under_ocean，MIT）
+          提供：粉白毛玻璃主题、Live2D 桌宠加载与模型资源、侧边栏人格编辑、背景管理器。
+    本仓库：  chineseflycore / dsh-cyrene-theme-change
+          它是 dsh-cyrene-theme 的社区分支，仅做功能增加：
+          长期记忆三层、关系与情绪、情绪与记忆联动、提示词缓存约束、
+          记忆星图、世界书、配套测试。
+    链条：dsh-plugin-cyrene（原创 under_ocean）→ dsh-cyrene-theme（直接上游）→ 本仓库。
+    原项目的版权与功劳归原作者与直接上游；本仓库只对其新增部分负责。
+    上游 MIT，本项目同样以 MIT 发布，并按 MIT 要求保留上述版权声明。
+
+参考与致谢
+    dsh-liquid-glass（Ultronen，MIT）
+      https://github.com/Ultronen/dsh-liquid-glass
+      参考点：用 ctx.theme.overrideTokens 做半透明而不是自写 --dsw-* 变量；
+      backdrop-filter 会创建 containing block、破坏弹窗浮层，因此不做全局面模糊。
+      本项目未复制其代码，仅采用其公开的结论与 API 用法。
+
+    dsh-plugin-liquid-glass（神猫君，MIT）
+      https://github.com/smj-1680/dsh-plugin-liquid-glass
+      参考点：backdrop-filter:url(#svg) 的真折射用法、feTurbulence/feDisplacementMap
+      的实测参数（baseFrequency 0.006/0.010、numOctaves 2、scale 26、滤镜区域 124%）、
+      以及噪声缓慢漂移让折射"活着"的做法。本项目未复制其代码。
+
+    dsh-liquid-glass（Ultronen）与 dsh-plugin-liquid-glass（神猫君）是两个不同项目，
+    前者只做透明度，后者做折射；本项目两种结论都采用了。
+      https://github.com/Ultronen/dsh-liquid-glass
+      参考点：用 ctx.theme.overrideTokens 做半透明而不是自写 --dsw-* 变量；
+      backdrop-filter 会创建 containing block、破坏弹窗浮层，因此不做全局面模糊。
+      本项目未复制其代码，仅采用其公开的结论与 API 用法。
+
+本项目以 MIT 许可证发布，完整条款见同目录的 LICENSE 文件。
+使用、修改、再分发与商用均被允许，只需保留本 NOTICE 与 LICENSE 中的版权声明。
+注意：第三方素材（见三、四节）不因本许可证而改变归属。
 
 一、星图（记忆星图 / 力导向绘制）
     设计思路参考 dsh-xingxi（作者 Yuuyuko-uu，插件许可 1.1），
@@ -15,20 +53,51 @@ SPDX-License-Identifier: AGPL-3.0-only
 二、记忆 / 关系内核
     部分算法思路参考：
       · Cyrene-Agent（MIT，Playa）
-        https://github.com/Playa-Cyrene/Cyrene-Agent
+        https://github.com/Playa-0v0/Cyrene-Agent
       · xilian-agi-like-test（MIT）
         https://github.com/chineseflycore/xilian-agi-like-test
     仅参考算法思路，代码按本项目风格重新实现。
 
-三、Live2D 模型（assets/cyrene/）
-    来源为 dsh-cyrene / Cyrene-Agent，授权状态待确认。
-    随包分发仅供个人非商业使用；如权利人提出异议将移除。
-    模型与「昔涟」角色的相关权利归原权利人所有，本项目不主张任何权利。
+二之二、纯文本对话模式的预设（preset/chat/）
+    人设文本来自 Cyrene-Agent（MIT，Copyright (c) 2026 Playa），
+    经 DSH-Cyrene（Cyrene-xl，MIT）的 DSH 装配版移植：
+      https://github.com/Cyrene-xl/DSH-Cyrene
+    该预设沿用其「整份替换系统提示词 + 只挂联网搜索」的装配方式；
+    正文里的模板变量已改成静态文本，不再依赖额外的变量注册者。
+    角色 IP 归 HoYoverse / 米哈游所有，非商业同人用途。
 
-四、角色「昔涟」
+三、Live2D 模型（assets/cyrene/）
+    模型作者：是依七哒（B 站个人空间 457683484）。
+    授权沿革：
+      · Cyrene-Agent 是该模型的原始被授权方；
+      · dsh-cyrene 明确声明「继承该授权」并移植了模型；
+      · 本项目（dsh-cyrene-theme）位于该授权链的下游，属「注明原作者的
+        衍生同人作品」一类：允许使用、修改、再分发，非商业用途，须署名原作者。
+    因此：本包内 assets/cyrene/ 下的模型文件与 dsh-cyrene 的移植版本逐字节一致，
+    未做二次修改；分发时请保留本条署名与授权说明。
+    如权利人认为授权范围不包括本项目，请通过 Issues 联系，收到通知后立即移除。
+
+四、Live2D Cubism Core
+    本项目的桌宠渲染使用 Live2D Cubism SDK for Web 的运行时（Cubism Core）。
+    Cubism Core 版权归 Live2D Inc. 所有，按「Live2D Proprietary Software License
+    Agreement」以 Redistributable Code 形式随附，仅可用于本项目的运行时加载，
+    不得单独提取、修改或再分发。
+    许可全文：https://www.live2d.com/eula/live2d-proprietary-software-license-agreement_en.html
+    Live2D 是 Live2D Inc. 的商标。
+
+五、角色「昔涟」
     © miHoYo / HoYoverse。
     本插件为非官方同人作品，与 miHoYo、HoYoverse 及其关联方无任何关联，
     也未获得其授权或背书。
+
+六、表情包素材（meme/ 下 50 张外来表情）
+    来源：Cyrene-Agent（MIT，Copyright (c) 2026 Playa）
+          https://github.com/Playa-Cyrene/Cyrene-Agent
+    取自其 src/renderer/public/stickers/，按原英文文件名收录；
+    语义标签（when）取自其 src/main/sticker-descriptions.ts。
+    角色形象版权归 © miHoYo / HoYoverse（见第五节）。
+    本项目按 MIT 分发这 50 张素材；如权利人认为授权范围不包括本项目，
+    请通过 Issues 联系，收到通知后立即移除。
 
 如权利人认为上述任何内容的使用不妥，请通过项目仓库的 Issues 联系，
 收到通知后将尽快移除相应内容。

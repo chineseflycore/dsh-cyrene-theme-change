@@ -182,7 +182,8 @@ await ok('画像里能读到称呼与在忙的事',
 const memorySection = lastOf(A.sections, 'cyrene:memory')
 await ok('记忆 section 注入了画像，并带护栏话术',
   memorySection !== undefined && /称呼：.*小满/.test(memorySection.text) &&
-  /要记住新的事/.test(memorySection.text), memorySection?.text?.slice(0, 120))
+  /什么时候该写记忆/.test(memorySection.text) && /cyrene_memory_add/.test(memorySection.text),
+  memorySection?.text?.slice(0, 120))
 
 // ── 4. 语义召回 + touch ───────────────────────────────────────────
 const searchTool = A.tools.get('cyrene_memory_search')
@@ -244,6 +245,13 @@ await ok('落盘包含 profile 与 relationship 两段',
 await ok('落盘条目带 v2 字段（weight/status/layer）',
   raw.items.every((i) => typeof i.weight === 'number' && typeof i.layer === 'string' && typeof i.status === 'string'),
   raw.items.map((i) => Object.keys(i).join(',')))
+
+// 规则驱动写入：一句正常的话聊完，就该有一条自动落的 L2，不等模型调工具。
+await new Promise((resolve) => setTimeout(resolve, 60))
+const afterTurn = JSON.parse(await readFile(MEMORY_PATH, 'utf8'))
+await ok('不再自动落库（改回模型自觉 + 可选 LLM 整理）',
+  !afterTurn.items.some((item) => item.auto === true),
+  afterTurn.items.map((item) => [item.layer, item.auto === true]))
 
 // ── 8. 关闭开关后整体静默 ─────────────────────────────────────────
 const toggle = await route('POST', '/cyrene/memory', JSON.stringify({ rev: raw.rev, action: 'toggle', enabled: false }))

@@ -100,10 +100,15 @@ await writeFile(toolDb, JSON.stringify({
   items: [{ id: 'mem-a1b2c', text: '喜欢冰美式', tags: [] }],
 }, null, 2), 'utf8')
 
+// Android/Termux 上 process.execPath 指向的是动态链接器（/apex/.../linker64），
+// 直接 spawn 它会得到 "bad ELF magic" 或 "expected absolute path"。
+// 这种情况退回 PATH 里的 node；其它平台照旧用 execPath（路径最可控）。
+const NODE_BIN = /linker64$/.test(process.execPath) ? 'node' : process.execPath
+
 function runTool(args) {
   return new Promise((resolve) => {
     execFile(
-      process.execPath,
+      NODE_BIN,
       [TOOL, ...args],
       { env: { ...process.env, MEM_DB: toolDb, MEM_LEDGER: toolLedger }, encoding: 'utf8' },
       (error, stdout, stderr) => resolve({ code: error === null ? 0 : (error.code ?? 1), stdout, stderr }),

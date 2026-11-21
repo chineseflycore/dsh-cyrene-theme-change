@@ -1,23 +1,6 @@
-# 依赖与缓存
 node_modules/
-__pycache__/
-*.py[cod]
-
-# 系统垃圾
+*.log
+.tmp/
 .DS_Store
-Thumbs.db
-desktop.ini
-
-# 被放弃的素材：方形特写大头照，抠底做不干净，未参与主题；
-# 仍然留在本地目录里，只是不进仓库。
-meme/IMG_20260612_155829.jpg
-
-# 面板里自添加的表情包（运行时数据，不属于插件本体）。
-# 留在插件目录里是为了让聊天的 Markdown 绝对路径读得到它。
-stickers-custom/
-
-# 面板里上传的背景图（同样是运行时数据；留在包内目录，字节路由才服务得到它）。
-backgrounds-custom/
-
-# 截图目录里的备忘笔记：只给自己看，不进仓库（四张 png 照常进）。
-docs/screenshots/README.md
+__pycache__/
+*.pyc

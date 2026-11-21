@@ -38,8 +38,9 @@ function ok(label, cond, extra) {
   }
 }
 /** 等异步装载稳定下来。30ms 在慢机器/冷缓存上不够（会把正确的挂载判成未重挂），
- * 这里改成轮询式等待：条件满足立刻继续，最多等 1.5s。 */
-function waitFor(check, timeout = 1500) {
+ * 这里改成轮询式等待：条件满足立刻继续。上限放到 8s：表情包清单要对
+ * 61 个文件逐个 stat，仓库放在 SMB 网络盘上时单次 stat 就要几十毫秒。 */
+function waitFor(check, timeout = 8000) {
   return new Promise((resolve, reject) => {
     const started = Date.now()
     const loop = () => {

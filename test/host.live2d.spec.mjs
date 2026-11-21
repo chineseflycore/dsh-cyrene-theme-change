@@ -19,6 +19,22 @@ process.env.CYRENE_CUSTOM_BACKGROUND_DIR = join(home, 'backgrounds-custom')
 process.env.CYRENE_NO_REVEAL = '1'
 delete process.env.CYRENE_INJECT_MAX_CHARS
 
+// 素材门槛：这套用例要真的从 assets/cyrene/ 读模型文件。
+// 仓库若按"素材不随包分发"的方式打包（或用 git clone 时排除了 assets），
+// 这里就明确跳过，而不是报一堆 404——否则任何干净环境都会看到红。
+const { statSync } = await import('node:fs')
+function hasAssets() {
+  try {
+    return statSync(new URL('../assets/cyrene/', import.meta.url)).isDirectory()
+  } catch {
+    return false
+  }
+}
+if (!hasAssets()) {
+  console.log('\nSKIP  缺少 assets/cyrene/（素材不随包分发时属正常），跳过 Live2D 宿主用例')
+  process.exit(0)
+}
+
 const mod = await import(new URL('../lib/index.js', import.meta.url).href)
 
 let passed = 0

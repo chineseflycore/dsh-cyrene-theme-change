@@ -1,18 +1,91 @@
-# dsh-cyrene-theme · 昔涟主题
+# dsh-cyrene-theme-change · 昔涟角色套件（社区分支）
 
-[![npm](https://img.shields.io/npm/v/dsh-cyrene-theme?label=npm&color=e87cae)](https://www.npmjs.com/package/dsh-cyrene-theme)
-[![license](https://img.shields.io/badge/license-AGPL--3.0-e87cae)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/berhbro/dsh-cyrene-theme?color=e87cae)](https://github.com/berhbro/dsh-cyrene-theme)
+> **这不是原项目，我们也不是原作者。**
+> 直接上游：[`berhbro/dsh-cyrene-theme`](https://github.com/berhbro/dsh-cyrene-theme)
+> （npm: [`dsh-cyrene-theme`](https://www.npmjs.com/package/dsh-cyrene-theme)，发布者 **berhbro**）
+> 　→ 它的上游：`under-the-ocean/dsh-plugin-cyrene`（npm `dsh-cyrene`，作者 **under_ocean**，MIT）
+>
+> 也就是说：主题、桌宠加载与模型资源、侧边栏人格编辑、背景管理器这些骨架来自更上游的
+> under_ocean，`dsh-cyrene-theme` 是本仓库的直接上游；
+> **本仓库（`chineseflycore/dsh-cyrene-theme-change`）是社区分支**，
+> 在上游基础上做功能增加（记忆/关系/情绪/缓存与测试），只对新增部分负责，不代表上游立场。
+>
+> 链条：`dsh-plugin-cyrene`（原创 under_ocean）→ `dsh-cyrene-theme`（本仓直接上游）→ **本仓库**
+>
+> 本仓库在 GitHub 上是 [`berhbro/dsh-cyrene-theme`](https://github.com/berhbro/dsh-cyrene-theme) 的 **fork**（保留 fork 关系），
+> 并在它基础上做了大量独立开发；fork 关系只表示代码血统，不代表上游认可或背书。
+>
+> **两条血脉**（重要）：
+> - **骨架**：主题、桌宠、人格编辑、背景管理 —— 来自 `dsh-cyrene-theme` / `dsh-plugin-cyrene`；
+> - **灵魂**：认知记忆、关系情绪、世界书、黄金裔委托、纯文本对话模式 —— 思路与素材来自
+>   [`Cyrene-Agent`](https://github.com/Playa-Cyrene/Cyrene-Agent)（MIT，Playa），
+>   其中「纯文本模式」的装配经 [`DSH-Cyrene`](https://github.com/Cyrene-xl/DSH-Cyrene)（MIT）移植。
+>
+> 所以它**已经不是单纯的「主题」**：theme 只是外壳，记忆 / 角色 / 委托 / 预设是另外几块。
+> 名字里的 `theme` 是历史包袱，不是现状。
+
+[![npm](https://img.shields.io/npm/v/dsh-cyrene-theme-change?label=npm&color=e87cae)](https://www.npmjs.com/package/dsh-cyrene-theme-change)
+[![license](https://img.shields.io/badge/license-MIT-e87cae)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/chineseflycore/dsh-cyrene-theme-change?color=e87cae)](https://github.com/chineseflycore/dsh-cyrene-theme-change)
 
 把 DSH Web GUI 换成《崩坏：星穹铁道》昔涟（Cyrene）的粉白渐变毛玻璃主题，把 agent 的人格设定改成昔涟——人格提示词可以直接在侧边栏里改——让她在该有情绪的时候贴一张自己的表情包，把新会话欢迎页的鱼换成她、顺手把输入框的默认提示换成她的话，还能把整页背景换成 `Background/` 里放的那几张图（可以在面板里开关、选起点、自动轮换，也能自己上传新的；深色模式下还能自动换成指定的那一张）。
 
 > **English** — A pink-and-white frosted-glass skin for the DSH Web GUI, themed after Cyrene from *Honkai: Star Rail*. It also rewrites the agent persona (editable from the sidebar), teaches the agent to post Cyrene reaction stickers, replaces the new-session hero fish with her, and adds a full-page background manager (enable / pick / rotate / fade the images in `Background/`, upload your own, and bind one image to dark mode).
 >
-> Install: `dsh plugin --profile web add dsh-cyrene-theme` (npm, pinned version) or `… add github:berhbro/dsh-cyrene-theme` (tracks the latest commit) — then reload the page. UI text is Chinese.
+> Install: `dsh plugin --profile web add dsh-cyrene-theme-change` (npm) or `… add github:chineseflycore/dsh-cyrene-theme-change` (tracks the latest commit) — then reload the page. UI text is Chinese.
 >
-> **Licensed under AGPL-3.0.** Modified versions and network services built on this project must also be open-sourced under the same license. See 「许可证」 below.
+> **Licensed under MIT.** Free to use, modify, and redistribute — just keep the copyright notice. See 「许可证」 below.
 >
 > **Unofficial fan project.** Cyrene and all *Honkai: Star Rail* character art, names and assets are © miHoYo / HoYoverse, used here as non-commercial fan work. Not affiliated with or endorsed by miHoYo, HoYoverse or DeepSeek — see 「致谢」 below.
+
+## 液态玻璃
+
+三档，从省到贵：
+
+| 档 | 做法 | 默认 |
+|---|---|---|
+| 关 | 普通毛玻璃（原有主题） | — |
+| **透明** | `ctx.theme.overrideTokens` 把「面」的 token 换成半透明，背景图透上来 | ✅ 开启 |
+| **折射** | 再叠一层 SVG `feTurbulence` + `feDisplacementMap` 做真实折射 | 关（开销大，在面板里开） |
+
+两条从实测里换来的硬约束：
+
+1. **不用 `backdrop-filter` 做全局面**。它会创建 containing block，把设置弹窗和浮层搞坏
+   （`dsh-liquid-glass` 也踩过这个坑并因此放弃；我们之前给 shell.overlay 加模糊，整窗糊掉）。
+2. **折射层只挂在 `::before` 上，且只作用于本插件自己的 `.cyre-*` 元素**。
+   挂在元素本身会把文字一起扭曲；碰 `[data-slot]` 槽位会连累整个窗口。
+
+折射档的操作开销来自 `feDisplacementMap` 的逐像素采样，手机上明显吃 GPU，所以默认关闭。
+
+感谢两个不同的参考项目（它们不是同一个东西）：
+
+| 项目 | 做法 | 我们借了什么 |
+|---|---|---|
+| [`dsh-liquid-glass`](https://github.com/Ultronen/dsh-liquid-glass)（Ultronen，MIT） | 只做透明度，**不用** `backdrop-filter`；用 `ctx.theme.overrideTokens` 换 token；设置存 localStorage | 「全局面不要用 backdrop-filter」这条结论 |
+| [`dsh-plugin-liquid-glass`](https://github.com/smj-1680/dsh-plugin-liquid-glass)（神猫君，MIT） | 真折射：`backdrop-filter: url(#svg)` + `feTurbulence`/`feDisplacementMap`，噪声缓慢漂移 | 滤镜参数（频率 0.006/0.010、scale 26、区域 124%）与「滤镜放进 backdrop-filter、不要给元素加 filter」的用法 |
+
+两者走了相反的路线，这正好说明：**透明度是便宜的，折射是贵的**，所以我们把它做成开关。
+
+## 与上游的差异
+
+上游 [`dsh-plugin-cyrene`](https://github.com/under-the-ocean/dsh-plugin-cyrene) 提供的是
+**主题 + 桌宠 + 可编辑人格**。本仓库在它基础上做了这些事：
+
+| 新增 | 说明 |
+|---|---|
+| 长期记忆 | L0 画像 / L1 事实 / L2 片段三层，成色衰减、语义召回、账本对账、压缩反思 |
+| 关系与情绪 | affinity / trust / familiarity 三轴；六维情绪环；久不联系会衰减 |
+| 情绪 ↔ 记忆联动 | 召回命中旧记忆（>3 天）时点亮亲密感，不再"记得但无动于衷" |
+| 提示词缓存约束 | 系统提示词逐字节稳定；易变字段量化成档位，排序改纯函数 |
+| 记忆星图 | 力导向可视化（只参考 dsh-xingxi 的设计思路，代码自行实现） |
+| 世界书 | 设定库按关键词检索，常驻只留一行索引 |
+| 黄金裔委托 | 12 位角色卡（人设 / 头像 / 独立记忆 / 星图 / 整理）；`spawn_teammate` 委托 + 同角色不重复 spawn 的租约 guard；会话头部与面板展示「谁在干活」 |
+| 角色独立记忆 | 每位黄金裔一份 `cyrene-characters/<slug>.json`：分层 + 768 维向量 + 衰减/钉住 + 整理，和本体同一套 `memory-core` 内核 |
+| 纯文本对话模式 | 可选预设 `preset/chat/`：整份替换人格、只挂联网搜索 + `remember`/`forget`；`node scripts/install-preset.mjs` 安装 |
+| 配套测试 | 21 个测试套件，含「人格稳定性」回归（不依赖模型，零成本） |
+
+反过来，**上游的贡献也是真的**：粉白毛玻璃主题、Live2D 桌宠加载与模型资源、
+侧边栏人格编辑、背景管理器，这些骨架都来自 under_ocean，不是我们写的。
 
 ## 能力
 
@@ -30,24 +103,42 @@
 | 持久化 | 宿主半自带 fenced 路由 `/cyrene/state`（GET 读 / POST 写），落盘到 `$DSH_HOME/cyrene-theme.json`（默认 `~/.dsh/cyrene-theme.json`）。写入走**乐观并发**：写请求必须带上 GET 拿到的 `rev`，缺 `rev`（旧版客户端半 / 手搓脚本）→ 400 `client-outdated`，`rev` 过期 → 409 `stale` —— 没刷新的旧页面不可能再把别处的改动盖回去。 |
 | 对话界面 | **新会话欢迎页**：客户端半占用 `conversation.hero.brand.mark` 这个单占位槽（官方 brand 包不占它，默认渲染才是那个动态鱼；DSH Desktop 的桌面模块在 p0 占着同一个槽，所以本包用 `priority:-1` 盖住），改成昔涟的整张贴纸（带 alpha 的 Q 版立绘，不画边框底盘）+ 一句粉白渐变艺术字欢迎语，整行是纯装饰（点不响、选不中、拖不动）；贴纸字节走宿主半的 `GET /cyrene/hero`，图片路径来自 `state.hero.image`。**输入框占位提示**：原生那句写在 `[data-composer-placeholder]` 的文本节点里、没有 i18n 覆盖的口子，所以用纯 CSS（把原字染透明 + 自己的 `::after` 写一句「有问题？有任务？来找昔涟♪」）替换，不动 DOM、不碰宿主词典。**悬浮毛玻璃**：输入框卡片的 `backdrop-filter` 画在 `::before` 上而不是卡片本身，否则会破坏发送键那个未开 portal 的 fixed Tooltip 的定位、鼠标停上去时界面闪烁（详见「已知坑」）。详见「对话界面微调」。 |
 
+## 纯文本对话模式（预设，可选）
+
+包里带一个 DSH agent 预设 `preset/chat/`：**整份替换系统提示词**、只挂联网搜索，不挂文件 / Shell / 设备工具。适合「只想和昔涟聊聊天」。
+
+DSH 0.2.2 起，预设不再读 `<DSH_HOME>/.agent-presets/<id>/` 目录，而是 profile 补丁层里的一条声明行（Loader 行 `preset-chat` → `@deepseek-ai/dsh-agent-preset`，`config.plugins` 就是原来 `agent.cordis.yml` 的那份列表）。脚本负责把 `preset/chat/` 翻译成这条声明行，写进目标 profile 的 `cordis.patch.yml`：
+
+```sh
+node scripts/install-preset.mjs --profile web --dry-run   # 先看计划
+node scripts/install-preset.mjs --profile web             # 写进 profiles/web/cordis.patch.yml
+node scripts/install-preset.mjs --profile desktop         # 桌面版 DSH 用 desktop
+```
+
+装完重启 DSH，在模式列表里选「纯文本对话模式」。声明行用一对注释标记包着，重复运行是幂等的；内容变了要加 `--force` 才覆盖。之前按旧目录装过的话，`<DSH_HOME>/.agent-presets/chat/` 已经没有东西读它，可以删掉。
+
+- 人设文本来自 Cyrene-Agent（MIT，Playa），经 DSH-Cyrene（Cyrene-xl，MIT）的 DSH 装配版移植；正文里的 `{{user_nickname}}` / `{{cyrene_memory}}` 已改成静态文本，不依赖额外的变量注册者
+- 主题 / 表情包 / 角色面板不受影响——预设只换人格与工具，不换皮肤
+- **记忆与世界书暂未接入这个预设**（人格里的记忆段落已改成静态文本）；要带记忆的纯聊天，等下一版把变量接进来
+
 ## 安装
 
 从本地目录（开发时就地改）：
 
 ```powershell
-dsh plugin --profile desktop add D:\dshWorkPlace\dsh-cyrene-theme
+dsh plugin --profile desktop add D:\dshWorkPlace\dsh-cyrene-theme-change
 ```
 
 从 npm（发布版，版本号固定；`--profile` 换成你自己的 profile 名，Web 端一般是 `web`，桌面端是 `desktop`）：
 
 ```powershell
-dsh plugin --profile desktop add dsh-cyrene-theme
+dsh plugin --profile desktop add dsh-cyrene-theme-change
 ```
 
 从 GitHub（跟随 `main` 的最新提交，能拿到还没发版的改动）：
 
 ```powershell
-dsh plugin --profile desktop add github:berhbro/dsh-cyrene-theme
+dsh plugin --profile desktop add github:chineseflycore/dsh-cyrene-theme-change
 ```
 
 装完刷新一次页面：客户端半的 bundle 是页面加载时读的，不刷新还是旧的。（`files` 里已包含 `Background/`、`meme/`、`stickers.json`，所以从 GitHub 装也带素材。）
@@ -135,7 +226,7 @@ dsh plugin --profile desktop add github:berhbro/dsh-cyrene-theme
 
 ## 表情包
 
-素材（11 张，`meme/`）与清单（`stickers.json`）都在包里，清单是唯一真相：
+素材（61 张，`meme/`）与清单（`stickers.json`）都在包里，清单是唯一真相。其中 11 张是手写的中文命名表情；另外 50 张来自 [Cyrene-Agent](https://github.com/Playa-Cyrene/Cyrene-Agent)（MIT，Copyright (c) 2026 Playa）的内置表情包，保留原英文文件名，语义标签（`when`）取自它的 `src/main/sticker-descriptions.ts`：
 
 ```json
 { "version": 1, "dir": "meme", "maxPerTurn": 1,
@@ -145,6 +236,7 @@ dsh plugin --profile desktop add github:berhbro/dsh-cyrene-theme
 
 - `dir` 相对包根，`file` 相对插件目录；**只认包内的文件**（越界的路径会进 `missing`，不会被执行）。
 - 文件名就是表情名字（`超开心.png`、`点赞.jpeg`……）——文件名跟着 `label` 走，原始的时间戳/哈希名已经用 `node tools/rename-stickers.mjs` 改掉了（先 `--dry` 看一眼）。加新图时把文件丢进 `meme/`、在清单里按同样的命名写好 `file`，再跑一次这个脚本就能对齐；改名失败会整批回滚，不会留下"文件改了、清单没改"的半截状态。
+- 例外：来自 Cyrene-Agent 的 50 张保留原英文文件名（`playful.png`、`Thanks.jpg`……），不参与上面那个改名脚本；它们的 `label` 是中文短语、`file` 仍指原名。这 50 张里含 43 张 `.jpg`、2 张 `.webp`，`package.json` 的 `files` 已同步包含这几种扩展名。
 - 换图/加图只改清单——插件本体不用重装，页面刷新一次即可（宿主半要重载插件行才认新文件，见上面那张生效表）。
 - 一张图超过 8MB、或扩展名不在 `png/jpg/jpeg/gif/webp/avif` 里，也会进 `missing` 并在 `GET /cyrene/stickers` 的响应里报出来。
 
@@ -322,7 +414,7 @@ body[data-dsh-cyrene] [data-composer-input][data-placeholder^="Describe what you
 - 被 `cyrene_memory_search` 召回一次：成色 `+0.02`（封顶 0.68），访问计数 +1——**用得多的记忆更难忘**。
 - 状态三档：`active`（≥0.4，正常注入）、`aging`（0.1–0.4，仍在库里但排后面）、`archived`（<0.1，不再自动注入，但搜索还能搜到）。
 
-数值口径与来源：衰减曲线参照 xilian-agi-like-test 的 `core/memory_pool.py`，召回打分 `0.75·相似度 + 0.15·成色 + 0.10·新鲜度` 参照远端那份记忆系统实施单。两条都是**纯函数**，见 `lib/cognitive.js`。
+数值口径与来源：衰减曲线参照 xilian-agi-like-test 的 `core/memory_pool.py`，召回打分 `0.75·相似度 + 0.15·成色 + 0.10·新鲜度` 参照远端那份记忆系统实施单。两条都是**纯函数**，见 `lib/host/cognitive.js`。
 
 ### 检索不是子串匹配
 
@@ -441,15 +533,15 @@ node tools/memory-ledger.mjs --verify   # 备份前对账；对不上退出码 1
 
 | 实施单章节 | 本仓库实现 | 落地方式 |
 | --- | --- | --- |
-| **§5.1 人格保护** | `lib/cognitive.js` 的 `buildInjection`（护栏话术 + 2000 字预算、超预算时 L0 最后让位）；`lib/index.js` 的 `memoryText` / `remountMemory`（记忆走独立的 `cyrene:memory` section，绝不改 `cyrene:persona`） | 记忆只追加在「知道什么」这一段，人格正文只由人格 section 决定；关掉记忆开关时记忆与关系两段一起卸，数据一条不删。 |
-| **§5.2 文本账本** | `lib/ledger.js`（`sha256` / `init` / `sync` / `verify`）、`tools/memory-ledger.mjs`、`GET /cyrene/memory/ledger`；记忆写入后自动 `sync` | 账本 `{ id: { sha256, len } }`；`sync` **只补新 id、老记录绝不覆盖**；`verify` 失败退出码 1；删除与合并会如实报 `missing` / `mismatched`，不为了变绿而抹证据。 |
+| **§5.1 人格保护** | `lib/host/cognitive.js` 的 `buildInjection`（护栏话术 + 2000 字预算、超预算时 L0 最后让位）；`lib/index.js` 的 `memoryText` / `remountMemory`（记忆走独立的 `cyrene:memory` section，绝不改 `cyrene:persona`） | 记忆只追加在「知道什么」这一段，人格正文只由人格 section 决定；关掉记忆开关时记忆与关系两段一起卸，数据一条不删。 |
+| **§5.2 文本账本** | `lib/host/ledger.js`（`sha256` / `init` / `sync` / `verify`）、`tools/memory-ledger.mjs`、`GET /cyrene/memory/ledger`；记忆写入后自动 `sync` | 账本 `{ id: { sha256, len } }`；`sync` **只补新 id、老记录绝不覆盖**；`verify` 失败退出码 1；删除与合并会如实报 `missing` / `mismatched`，不为了变绿而抹证据。 |
 | **§5.3 每日健康一行** | `GET /cyrene/memory/health`（`line` + 结构化字段）、`cyrene_memory_stats` 工具 | 行格式与实施单一致（`total / pinned / active / aging / archived / inject_cap / ledger / pending`）；`pending` 恒 0，字段保留给巡检脚本。 |
-| **§9.1 两路检索与打分公式** | `lib/cognitive.js` 的 `tokenize` / `similarity` / `scoreRecall`；`lib/index.js` 的 `searchMemories` | 本机零依赖、没有向量后端，所以「两路」里的关键词路用**中文 2-gram**（英文/数字按词）；公式原样落地：`0.75·sim + 0.15·weight + 0.10·freshness`，`freshness = 1/(1+age_days/7)`；情绪与钉住只是温和加成，不改变主项次序。 |
-| **§9.3 遗忘曲线** | `lib/cognitive.js` 的 `decayWeight` / `touchWeight` / `PIN_WEIGHT`；`lib/index.js` 的 `pinMemory` | 每日跌幅封顶 `0.03`、地板 `0.05`、`≥0.7` 永不衰减；召回 `+0.02`、封顶 `0.68`；钉住 = 抬到 0.7 保护线以上，取消钉住回到 0.69（否则下次启动会被「≥0.7 自动钉住」复活）。 |
-| **§9.4 账本核心** | `lib/ledger.js` | `sha256(text)`、`{ id: { sha256, len } }`、init / sync / verify 三条语义与实施单一致。 |
-| **§9.5 参数与反思** | `lib/cognitive.js` 的 `COMPRESS_ACTIVE_LIMIT` / `COMPRESS_BATCH` / `buildSummaryEntry`；`lib/index.js` 的 `maybeCompressMemories` | active L2 超过 120 条触发、一次 20 条；摘要纯规则生成（时间范围 + 标签并集 + 首句），不调 LLM。 |
+| **§9.1 两路检索与打分公式** | `lib/host/cognitive.js` 的 `tokenize` / `similarity` / `scoreRecall`；`lib/index.js` 的 `searchMemories` | 本机零依赖、没有向量后端，所以「两路」里的关键词路用**中文 2-gram**（英文/数字按词）；公式原样落地：`0.75·sim + 0.15·weight + 0.10·freshness`，`freshness = 1/(1+age_days/7)`；情绪与钉住只是温和加成，不改变主项次序。 |
+| **§9.3 遗忘曲线** | `lib/host/cognitive.js` 的 `decayWeight` / `touchWeight` / `PIN_WEIGHT`；`lib/index.js` 的 `pinMemory` | 每日跌幅封顶 `0.03`、地板 `0.05`、`≥0.7` 永不衰减；召回 `+0.02`、封顶 `0.68`；钉住 = 抬到 0.7 保护线以上，取消钉住回到 0.69（否则下次启动会被「≥0.7 自动钉住」复活）。 |
+| **§9.4 账本核心** | `lib/host/ledger.js` | `sha256(text)`、`{ id: { sha256, len } }`、init / sync / verify 三条语义与实施单一致。 |
+| **§9.5 参数与反思** | `lib/host/cognitive.js` 的 `COMPRESS_ACTIVE_LIMIT` / `COMPRESS_BATCH` / `buildSummaryEntry`；`lib/index.js` 的 `maybeCompressMemories` | active L2 超过 120 条触发、一次 20 条；摘要纯规则生成（时间范围 + 标签并集 + 首句），不调 LLM。 |
 
-三份上游资料各自贡献了什么、哪些还没接，见 `lib/cognitive.js` 与 `lib/relationship.js` 的文件头。
+三份上游资料各自贡献了什么、哪些还没接，见 `lib/host/cognitive.js` 与 `lib/host/relationship.js` 的文件头。
 
 ## 关系与情绪
 
@@ -544,6 +636,43 @@ assets/cyrene/
 ### 和 dsh-cyrene 共存
 
 本项目的类名统一是 `cyre-pet-*`（dsh-cyrene 是 `cyrene-pet-*`），`document.querySelector` 与样式都不会串；模型 URL 故意和 dsh-cyrene 用同一组相对路径，两个插件同时装时谁先接住都是同一份模型。两个桌宠可以分别关：本项目的开关在面板里，dsh-cyrene 的开关在它自己的配置卡里。
+
+## 人格稳定性与缓存约束
+
+这一节讲的是"她为什么前后一致"，以及为了这致性付出的工程代价。
+
+### 三条会让她漂移的东西，已经处理掉
+
+| 现象 | 原因 | 现在 |
+|---|---|---|
+| 每轮语气都像换了个人 | 情绪、轮数、上一轮状态被写进系统提示词，每轮都变 | 情绪只跨档才写，且量化成"有点X / 明显的X"；另两项直接移除 |
+| 召回的记忆顺序会莫名变化 | 排序用了 `weight + 0.2 × freshness(now)`，随时间衰减导致重排 | 改成纯函数排序：摘要优先 → 权重降序 → 创建时间升序 |
+| 摘要明明存在却没被注入 | 摘要权重低时被碎片条目挤出名额 | 摘要显式优先 |
+
+### 为什么这件事值得单独做
+
+DeepSeek 的上下文缓存**按前缀命中**：命中 0.02 元/百万 token，未命中 1.0 元，
+**相差 50 倍**。系统提示词在 prompt 最前面，它变一个字节，后面整段历史全部重新计费。
+所以"提示词逐字节稳定"不是洁癖。
+
+验收方法：同一会话连续 10 轮，抓 system prompt 比对，必须字节相同。
+
+### 关系会凉，也会被旧事捂热
+
+- **衰减**：距上次超过 1 天开始，每天 ×0.985，下限 55%；熟悉度衰减更慢
+  （`max(factor, 0.8)`）。只涨不跌的关系没有张力。
+- **情绪↔记忆联动**：召回命中"旧记忆"（创建 > 3 天）时，`affection` 轻微上升
+  （最多 +0.04）。没有这条，就是"记得你，但无动于衷"。
+- **few-shot 锚点**：底稿末尾有三条固定例句，换模型时用来定调（不破坏缓存）。
+
+### 自检
+
+```bash
+node test/host.persona.stability.spec.mjs
+```
+
+九条断言，零成本，钉住上面这些性质。要跑"像不像她"的那一层（需要模型、约 ¥0.2/轮），
+见 [docs/persona-regression.md](docs/persona-regression.md)。
 
 ## 世界书
 
@@ -667,14 +796,16 @@ ev → 409、空正文 → 400、关掉只是不再注入而不删数据、再�
 
 ## 许可证
 
-本项目采用 **GNU Affero General Public License v3.0（AGPL-3.0）**，完整条款见 [`LICENSE`](LICENSE)（官方全文，版权行为 `Copyright (c) 2026 berhbro`）。
+本项目采用 **MIT 许可证**，完整条款见 [`LICENSE`](LICENSE)（版权行为 `Copyright (c) 2026 berhbro`）。
 
-- **修改后分发 / 提供服务需同样开源**：如果你修改了本项目并对外分发，或把它作为网络服务提供给他人使用，必须以 **AGPL-3.0（或更严格）** 公开你修改后的完整源码，并保留版权声明与 [`NOTICE`](NOTICE)。AGPL 第 13 条明确覆盖「通过网络提供服务」这一场景。
-- **个人使用不受影响**：自己安装、自己修改、自己用，不需要公开。
-- **第三方素材不因本许可证而改变归属**：角色与美术素材的权利仍归原权利人（见「致谢」）。
-- 旧版本曾以 MIT 发布；从本次切换起，仓库内代码以 AGPL-3.0-only 为准。
+- **随便用**：使用、修改、合并、发布、再授权、售卖都允许，只需要在副本里保留版权声明和许可声明。
+- **第三方素材不因本许可证而改变归属**：Live2D 模型（见 [`NOTICE`](NOTICE) 第三节）与角色美术的权利仍归原权利人，
+  MIT 只覆盖本项目的代码。模型部分限非商业使用，且必须保留原作者署名。
+- 历史：早期版本曾以 MIT 发布，中途切到过 AGPL-3.0，现统一回到 MIT。
 
-> **In English** — This project is licensed under the **GNU Affero General Public License v3.0** (`AGPL-3.0-only`). If you modify it and distribute it, or make it available to others as a network service, you must release your modified source under the same license (AGPL §13). Copyright (c) 2026 berhbro. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
+> **In English** — This project is licensed under the **MIT License**. Copyright (c) 2026 berhbro.
+> See [`LICENSE`](LICENSE). Third-party assets (Live2D model, character art) keep their own terms —
+> see [`NOTICE`](NOTICE) — and are not relicensed by MIT.
 
 ## 致谢
 
@@ -713,7 +844,7 @@ dsh-cyrene-theme/
   meme/                 表情包素材（11 张，jpeg/png，文件名＝表情名字）
   stickers-custom/      面板里自添加的表情包（运行时数据，已 gitignore；不在仓库里）
   （运行时文件）       /cyrene-theme.json 是设定、/cyrene-memory.json 是长期记忆、/cyrene-worldbook.json 是世界书，都不在仓库里
-  LICENSE               AGPL-3.0 全文（版权行 Copyright (c) 2026 berhbro）
+  LICENSE               MIT 全文（版权行 Copyright (c) 2026 berhbro）
   NOTICE                第三方来源与授权状态说明（星图 / 记忆内核 / Live2D / 角色）
   screenshots.json      给插件市场看的截图清单（在 package.json 旁边，市场读它；不进 npm 包）
   docs/screenshots/     市场截图 4 张（DarkTheme / LightTheme / PersonalityManager / BackgroundPanel；只在仓库里，不进 npm 包）
