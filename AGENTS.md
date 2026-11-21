@@ -63,6 +63,7 @@ node scripts/install-preset.mjs --profile <name> --dry-run
 - DSH 升级时 `koffi` 会现场编译并失败 → 用 `--ignore-scripts` + 复用旧 `koffi.node`。
 - `dsh-agent-team`（0.2.2-rc.5 起正式，替代已退役的 `experimental-agent-team`）是「共享任务板」，不是多角色聊天；入口在根会话的「模型与推理」菜单，默认关，选择存 `team/mode`，成员仍用 `subagent / send_message` 通信。
 - 委托出去的黄金裔**有独立会话、用户可以直接进去对话**；提示词里要按「允许直连 + 直连规范」写，不能写成「无法直接与用户对话」。
+- 模式选择器是官方的 `AgentPresetSeat`：只挂在**空白会话**上，没有可用 preset 行时 options 为空、整个选择器不渲染；已开始的会话 `select()` 返回 `unchanged`（官方锁定，不是 bug）。profile 的 `cordis.patch.yml` 里没有 `@deepseek-ai/dsh-agent-preset` 行时，新建会话就只有默认模式。
 - **eMMC 快满的机器**：只写 SSD（`/mnt/Storage1_sda1`），不要往根分区写大文件。
 
 ## 提交规范
