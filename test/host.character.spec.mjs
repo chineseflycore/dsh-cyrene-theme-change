@@ -13,6 +13,7 @@ process.env.DSH_HOME = home
 const CM = await import('../lib/host/character-memory.js')
 const CORE = await import('../lib/host/memory-core.js')
 const DS = await import('../lib/host/delegation-state.js')
+const CH = await import('../lib/host/characters.js')
 const { decodeDelegationEvent } = await import('../lib/host/adapter/session-events.js')
 const decode = (type, data) => decodeDelegationEvent({ type, data })
 
@@ -86,6 +87,16 @@ const organized = await CORE.organizeItems(many, fakeManager, { batchSize: 10 })
 ok('全量整理：12 条全部被处理（跨批不漂移）',
   organized.removed === 12 && organized.scanned === 12 && organized.items.length === 0,
   organized)
+
+console.log('\n子代理白名单')
+
+ok('空白名单＝全部 12 位可委托', CH.allowedDescendants([]).length === 12)
+ok('只放行勾选的角色', CH.allowedDescendants(['bai-e', 'hyacine']).map((i) => i.slug).join(',') === 'bai-e,hyacine')
+ok('无效 slug 全部忽略时回退全部', CH.allowedDescendants(['nobody']).length === 12)
+const filtered = CH.delegationText(['bai-e'])
+ok('提示词只列白名单里的角色', filtered.includes('白厄') && !filtered.includes('阿格莱雅'))
+ok('提示词注明其余角色未开放', filtered.includes('未开放委托'))
+ok('全量提示词包含 12 位', CH.delegationText([]).includes('风堇') && !CH.delegationText([]).includes('未开放委托'))
 
 console.log('\n委托状态')
 

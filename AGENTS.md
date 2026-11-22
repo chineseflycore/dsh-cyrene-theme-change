@@ -65,6 +65,7 @@ node scripts/install-preset.mjs --profile <name> --dry-run
 - 委托出去的黄金裔**有独立会话、用户可以直接进去对话**；提示词里要按「允许直连 + 直连规范」写，不能写成「无法直接与用户对话」。
 - 模式选择器是官方的 `AgentPresetSeat`：只挂在**空白会话**上，没有可用 preset 行时 options 为空、整个选择器不渲染；已开始的会话 `select()` 返回 `unchanged`（官方锁定，不是 bug）。profile 的 `cordis.patch.yml` 里没有 `@deepseek-ai/dsh-agent-preset` 行时，新建会话就只有默认模式。
 - **改完源码桌面端没变化**：profile 里是插件**拷贝**（`~/.dsh/profiles/<p>/node_modules/dsh-cyrene-theme-change/`），不是软链；需要把仓库同步过去（robocopy `/E /XD node_modules .git`）再重启 DSH。
+- **web profile 同时启用 `dsh-cyrene` 和我们这个包**会在启动时报 `webserver: duplicate prefix route "/cyrene"`；web（`E:\Dev\.dsh\profiles\web`）的 bundles 里必须移除 `dsh-cyrene`，只留 `dsh-cyrene-theme-change`。
 - **eMMC 快满的机器**：只写 SSD（`/mnt/Storage1_sda1`），不要往根分区写大文件。
 
 ## 提交规范
