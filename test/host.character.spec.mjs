@@ -14,6 +14,7 @@ const CM = await import('../lib/host/character-memory.js')
 const CORE = await import('../lib/host/memory-core.js')
 const DS = await import('../lib/host/delegation-state.js')
 const CH = await import('../lib/host/characters.js')
+const SP = await import('../lib/host/subagent-persona.js')
 const { decodeDelegationEvent } = await import('../lib/host/adapter/session-events.js')
 const decode = (type, data) => decodeDelegationEvent({ type, data })
 
@@ -118,6 +119,36 @@ DS.applyDelegationEvent(decode("tool/call", { name: "subagent_fork", callId: "ca
 ok("无角色名回落 subagent", DS.publicDelegations().members.some((m) => m.name === "subagent"), DS.publicDelegations())
 DS.applyDelegationEvent(decode("tool/call", { name: "bash", callId: "call-3", arguments: "{}" }))
 ok("非 subagent 工具不折叠", DS.publicDelegations().members.every((m) => m.id !== "call-3"), DS.publicDelegations())
+
+DS.resetDelegations()
+console.log('\n子代理人格劫持')
+
+ok('「你是白厄」认得出 bai-e', CH.findDescendant('你是白厄。把这段代码整理一下。').slug === 'bai-e')
+ok('「以阿格莱雅的身份」认得出 aglaea', CH.findDescendant('以阿格莱雅的身份回答').slug === 'aglaea')
+ok('描述里先出现的角色优先', CH.findDescendant('白厄：查一下阿格莱雅的事').slug === 'bai-e')
+ok('slug 也能认', CH.findDescendant('让 bai-e 处理').slug === 'bai-e')
+ok('没有角色名返回 null', CH.findDescendant('查一个普通问题') === null)
+const baiE = CH.GOLDEN_DESCENDANTS.find((card) => card.slug === 'bai-e')
+const cardText = CH.characterPersonaText(baiE)
+ok('角色人格包含名字与 slug', cardText.includes('白厄') && cardText.includes('bai-e'))
+ok('角色人格不再自称昔涟', !cardText.includes('你是「昔涟」'))
+ok('委托工具名都算在内', SP.isDelegationTool('subagent') && SP.isDelegationTool('subagent_fork') && SP.isDelegationTool('spawn_teammate'))
+ok('非法工具名不算', SP.isDelegationTool('bash') === false)
+ok('匿名 subagent 被守卫拦下', typeof SP.delegationGuardReason({ name: 'subagent', arguments: { description: '查一下', prompt: '查一个普通问题' } }) === 'string')
+ok('点名白厄的 subagent 放行', SP.delegationGuardReason({ name: 'subagent', arguments: { description: '白厄：查一下', prompt: '你是白厄。查一下。' } }) === undefined)
+ok('非委托工具不受影响', SP.delegationGuardReason({ name: 'bash', arguments: { command: 'ls' } }) === undefined)
+ok('拒绝提示列出可选角色', SP.missingCharacterReason().includes('白厄') && SP.missingCharacterReason().includes('风堇'))
+DS.noteSubagentCharacter('child-1', 'bai-e')
+ok('子代理会话可反查角色', DS.slugForSession('child-1') === 'bai-e')
+const fakeSession = {
+  header: { id: 'child-2' },
+  events: [
+    { type: 'subagent/descriptor', data: { label: '白厄：整理代码' } },
+    { type: 'user/message', data: { source: { kind: 'user' }, content: [{ type: 'text', text: '你是白厄。整理这段代码。' }] } },
+  ],
+}
+ok('从子会话事件里认出角色', SP.characterFromSession(fakeSession)?.slug === 'bai-e')
+ok('descriptor 无角色名时仍能认出', SP.characterFromSession({ header: { id: 'child-3' }, events: [{ type: 'subagent/descriptor', data: { label: '阿格莱雅：看一下' } }] })?.slug === 'aglaea')
 
 DS.resetDelegations()
 console.log(`\n${failures.length === 0 ? 'PASS' : 'FAIL'}  ${passed}/${passed + failures.length}`)
